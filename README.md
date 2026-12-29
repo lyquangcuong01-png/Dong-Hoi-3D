@@ -1,0 +1,25 @@
+# Đồng Hới 3D (tên tạm)
+
+Thế giới mở 3D chạy trên trình duyệt cho phường Đồng Hới, tỉnh Quảng Trị.
+Mục đích chính: du lịch. Mục đích phụ: nội dung Facebook.
+
+## Trạng thái
+
+- Bản thử khu lõi ven sông Nhật Lệ đã dựng và được duyệt phong cách (29/12/2026).
+- Repo này giữ bản chính: code, dữ liệu địa danh, khuôn nhà/thuyền/cây.
+- Giai đoạn 1: khu lõi khoảng 2×2 km ven sông Nhật Lệ, 10 địa danh biểu tượng.
+- Giai đoạn 2: phủ kín phường Đồng Hới 41,35 km² theo ô bản đồ (chunk).
+
+## Nguyên tắc
+
+- Điện thoại đời mới chạy mượt ở mức Nhẹ/Cân bằng; máy mạnh hình đẹp hơn.
+- Dữ liệu mở: OpenStreetMap, Overture Maps, Copernicus DEM GLO-30,
+  Sentinel-2, GeoNames. Ghi nguồn đầy đủ trong trang; dữ liệu OSM theo ODbL.
+- Nhà dân đúng vị trí, mặt tiền theo mẫu vùng ven biển Bắc Trung Bộ,
+  không sao chép từng căn nhà thật.
+- Nội dung sổ tay/địa danh là dữ liệu song ngữ Việt/Anh trong `data/`,
+  mỗi bài ghi nguồn; thêm nội dung không sửa code.
+- Chữ tiếng Việt đúng dấu. Bản đồ minh họa, không dùng cho định vị/điều hướng.
+
+Xem `docs/de-cuong.md` để biết phạm vi, tính kinh tế và lộ trình.
+Xem `AGENTS.md` để biết luật làm việc chung cho mọi công cụ code.
