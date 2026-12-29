@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Đồng Hới 3D (tên tạm) — Đợt 1: khung cảnh sông Nhật Lệ</title>
+<style>
+ html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#bfe3f2}
+ #c{position:fixed;inset:0;touch-action:none}
+ .bar{position:fixed;left:10px;right:10px;top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;z-index:5}
+ .title{background:rgba(255,255,255,.92);border-radius:14px;padding:8px 12px;font-weight:700;color:#073b4c;box-shadow:0 2px 10px rgba(0,0,0,.15)}
+ .title small{display:block;font-weight:500;color:#3d6b7a}
+ button{border:0;border-radius:999px;padding:10px 14px;font-size:15px;background:rgba(255,255,255,.92);color:#073b4c;box-shadow:0 2px 10px rgba(0,0,0,.15);cursor:pointer}
+ button.on{background:#0b7ea4;color:#fff}
+ .credit{position:fixed;left:10px;bottom:10px;z-index:5;background:rgba(255,255,255,.85);border-radius:10px;padding:6px 10px;font-size:12px;color:#33565f;max-width:78vw}
+ .credit a{color:#0b7ea4}
+ #joy{position:fixed;right:18px;bottom:18px;width:118px;height:118px;border-radius:50%;background:rgba(255,255,255,.35);border:2px solid rgba(255,255,255,.8);z-index:5;touch-action:none}
+ #knob{position:absolute;left:39px;top:39px;width:40px;height:40px;border-radius:50%;background:rgba(11,126,164,.9)}
+ #msg{position:fixed;inset:0;display:grid;place-items:center;z-index:9;color:#073b4c;font-size:18px;background:#bfe3f2;text-align:center;padding:20px}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="msg">Đang tải Đồng Hới 3D…</div>
+<div class="bar">
+ <div class="title">Đồng Hới 3D <small>Đợt 1 · khung cảnh sông Nhật Lệ · tên tạm</small></div>
+ <button id="fly" class="on">Bay</button>
+ <button id="walk">Đi bộ</button>
+ <button id="quality">Chất lượng: Nhẹ</button>
+</div>
+<div class="credit">Dữ liệu sông/bờ biển: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> (ODbL). Bản đồ minh họa, không dùng cho định vị/điều hướng. Kéo để xoay, chụm/lăn để phóng, phím WASD/mũi tên hoặc cần gạt để di chuyển.</div>
+<div id="joy"><div id="knob"></div></div>
+<script type="module">
+import * as THREE from 'three';
+const canvas=document.getElementById('c');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true});
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0xbfe3f2);
+scene.fog=new THREE.Fog(0xcfe9f4,1800,6500);
+const camera=new THREE.PerspectiveCamera(58,1,0.5,12000);
+scene.add(new THREE.HemisphereLight(0xffffff,0x8fbf7a,1.15));
+const sun=new THREE.DirectionalLight(0xfff2d8,2.0); sun.position.set(900,1400,500); scene.add(sun);
+
+const QUALITY=[
+ {name:'Nhẹ',dpr:1,trees:220,shadow:false},
+ {name:'Cân bằng',dpr:1.5,trees:650,shadow:false},
+ {name:'Cao',dpr:2,trees:1400,shadow:true}];
+let qi=matchMedia('(pointer:coarse)').matches?0:1;
+
+function shapeFrom(pts){const s=new THREE.Shape();pts.forEach((p,i)=>i?s.lineTo(p[0],-p[1]):s.moveTo(p[0],-p[1]));return s;}
+function flat(pts,color,y,opacity=1){
+ const g=new THREE.ShapeGeometry(shapeFrom(pts)); g.rotateX(-Math.PI/2);
+ const m=new THREE.Mesh(g,new THREE.MeshLambertMaterial({color,transparent:opacity<1,opacity}));
+ m.position.y=y; scene.add(m); return m;
+}
+function ribbon(pts,width,color,y){
+ const pos=[],idx=[];
+ for(let i=0;i<pts.length;i++){
+  const a=pts[Math.max(0,i-1)],b=pts[Math.min(pts.length-1,i+1)];
+  let dx=b[0]-a[0],dz=b[1]-a[1]; const l=Math.hypot(dx,dz)||1; dx/=l;dz/=l;
+  pos.push(pts[i][0]-dz*width/2,y,pts[i][1]+dx*width/2, pts[i][0]+dz*width/2,y,pts[i][1]-dx*width/2);
+  if(i){const k=i*2;idx.push(k-2,k-1,k,k-1,k+1,k);}
+ }
+ const g=new THREE.BufferGeometry();
+ g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); g.setIndex(idx); g.computeVertexNormals();
+ const m=new THREE.Mesh(g,new THREE.MeshLambertMaterial({color,side:THREE.DoubleSide})); scene.add(m); return m;
+}
+
+// Mặt đất nền + biển phía đông
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(9000,9000),new THREE.MeshLambertMaterial({color:0x9ccb7d}));
+ground.rotation.x=-Math.PI/2; ground.position.set(0,-2,0); scene.add(ground);
+const sea=new THREE.Mesh(new THREE.PlaneGeometry(5200,9000),new THREE.MeshLambertMaterial({color:0x2e9fc4}));
+sea.rotation.x=-Math.PI/2; sea.position.set(3300,0.4,0); scene.add(sea);
+
+let treeMesh=null;
+function makeTrees(n){
+ if(treeMesh){scene.remove(treeMesh);treeMesh.dispose();}
+ const geo=new THREE.ConeGeometry(7,22,6);
+ const mat=new THREE.MeshLambertMaterial({color:0x2f7d3a});
+ treeMesh=new THREE.InstancedMesh(geo,mat,n);
+ const d=new THREE.Object3D(); let seed=42;
+ const rnd=()=>{seed=(seed*1103515245+12345)%2147483648;return seed/2147483648;};
+ for(let i=0;i<n;i++){
+  // cây phía tây sông/biển, tránh mặt nước gần đúng
+  const x=-2600+rnd()*3000, z=-3200+rnd()*6400, s=0.7+rnd()*0.9;
+  d.position.set(x,11*s,z); d.scale.setScalar(s); d.rotation.y=rnd()*6.28; d.updateMatrix();
+  treeMesh.setMatrixAt(i,d.matrix);
+ }
+ scene.add(treeMesh);
+}
+
+async function loadGeo(){
+ const r=await fetch('data/geo-core.json'); if(!r.ok) throw new Error('geo');
+ const geo=await r.json();
+ // sông Nhật Lệ: dải nước theo tim sông OSM + bờ cát hai bên
+ ribbon(geo.river_centerline_m,300,0xe8d9a8,0.8);
+ ribbon(geo.river_centerline_m,235,0x35a6c9,1.2);
+ // các mặt nước phụ từ OSM
+ geo.water_polygons_m.forEach(p=>{if(p.length>3)flat(p,0x4db3d4,1.0);});
+ // bờ biển: dải cát theo đường bờ OSM
+ geo.coastlines_m.forEach(p=>ribbon(p,90,0xf0dfae,1.0));
+ document.getElementById('msg').remove();
+}
+loadGeo().catch(()=>{document.getElementById('msg').textContent='Không tải được dữ liệu bản đồ. Kiểm tra mạng rồi tải lại trang.';});
+
+// Điều khiển: bay/đi bộ, kéo xoay, chụm phóng, WASD + cần gạt cảm ứng
+let mode='fly', yaw=2.65, pitch=0.52, dist=1500;
+const target=new THREE.Vector3(350,0,500);
+const walkPos=new THREE.Vector3(80,0,650);
+const keys={}; let joyVec={x:0,y:0};
+addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);
+addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+const pointers=new Map(); let lastPinch=0;
+canvas.addEventListener('pointerdown',e=>{canvas.setPointerCapture(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});});
+canvas.addEventListener('pointermove',e=>{
+ if(!pointers.has(e.pointerId))return;
+ const p=pointers.get(e.pointerId), dx=e.clientX-p.x, dy=e.clientY-p.y;
+ pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(pointers.size===1){yaw-=dx*0.005;pitch=Math.max(0.06,Math.min(1.35,pitch+dy*0.004));}
+ else if(pointers.size===2){
+  const a=[...pointers.values()], d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);
+  if(lastPinch) dist=Math.max(120,Math.min(4200,dist*lastPinch/d));
+  lastPinch=d;
+ }
+});
+const endPointer=e=>{pointers.delete(e.pointerId);lastPinch=0;};
+canvas.addEventListener('pointerup',endPointer); canvas.addEventListener('pointercancel',endPointer);
+canvas.addEventListener('wheel',e=>{e.preventDefault();dist=Math.max(120,Math.min(4200,dist*(e.deltaY>0?1.12:0.89)));},{passive:false});
+
+const joy=document.getElementById('joy'), knob=document.getElementById('knob');
+let joyId=null;
+joy.addEventListener('pointerdown',e=>{joyId=e.pointerId;joy.setPointerCapture(joyId);moveJoy(e);});
+joy.addEventListener('pointermove',e=>{if(e.pointerId===joyId)moveJoy(e);});
+const endJoy=e=>{if(e.pointerId===joyId){joyId=null;joyVec={x:0,y:0};knob.style.left='39px';knob.style.top='39px';}};
+joy.addEventListener('pointerup',endJoy); joy.addEventListener('pointercancel',endJoy);
+function moveJoy(e){
+ const r=joy.getBoundingClientRect();
+ let x=(e.clientX-r.left-59)/42, y=(e.clientY-r.top-59)/42;
+ const l=Math.hypot(x,y); if(l>1){x/=l;y/=l;}
+ joyVec={x,y}; knob.style.left=(39+x*36)+'px'; knob.style.top=(39+y*36)+'px';
+}
+
+const flyBtn=document.getElementById('fly'), walkBtn=document.getElementById('walk'), qBtn=document.getElementById('quality');
+function setMode(m){mode=m;flyBtn.classList.toggle('on',m==='fly');walkBtn.classList.toggle('on',m==='walk');}
+flyBtn.onclick=()=>setMode('fly'); walkBtn.onclick=()=>setMode('walk');
+function applyQuality(){
+ const q=QUALITY[qi];
+ renderer.setPixelRatio(Math.min(devicePixelRatio||1,q.dpr));
+ qBtn.textContent='Chất lượng: '+q.name;
+ makeTrees(q.trees); resize();
+}
+qBtn.onclick=()=>{qi=(qi+1)%3;applyQuality();};
+function resize(){
+ renderer.setSize(innerWidth,innerHeight,false);
+ camera.aspect=innerWidth/innerHeight; camera.updateProjectionMatrix();
+}
+addEventListener('resize',resize);
+applyQuality();
+
+let last=performance.now();
+function tick(now){
+ requestAnimationFrame(tick);
+ const dt=Math.min(0.05,(now-last)/1000); last=now;
+ let f=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0)-joyVec.y;
+ let s=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+joyVec.x;
+ const speed=mode==='fly'?420:26;
+ const fx=-Math.sin(yaw), fz=-Math.cos(yaw), rx=Math.cos(yaw), rz=-Math.sin(yaw);
+ const mx=(fx*f+rx*s)*speed*dt, mz=(fz*f+rz*s)*speed*dt;
+ if(mode==='fly'){
+  target.x+=mx; target.z+=mz;
+  camera.position.set(
+   target.x+Math.sin(yaw)*Math.cos(pitch)*dist,
+   Math.sin(pitch)*dist+30,
+   target.z+Math.cos(yaw)*Math.cos(pitch)*dist);
+  camera.lookAt(target.x,0,target.z);
+ }else{
+  walkPos.x+=mx; walkPos.z+=mz;
+  camera.position.set(walkPos.x,9,walkPos.z);
+  camera.lookAt(walkPos.x+fx*100,9-Math.tan(pitch-0.5)*60,walkPos.z+fz*100);
+ }
+ renderer.render(scene,camera);
+}
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>

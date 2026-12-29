@@ -23,3 +23,12 @@ Mục đích chính: du lịch. Mục đích phụ: nội dung Facebook.
 
 Xem `docs/de-cuong.md` để biết phạm vi, tính kinh tế và lộ trình.
 Xem `AGENTS.md` để biết luật làm việc chung cho mọi công cụ code.
+
+## Đợt 1 (29/12/2026)
+
+`index.html` + `data/geo-core.json`: khung cảnh trống chạy được trên trình
+duyệt — mặt đất, biển, sông Nhật Lệ và bờ biển vẽ theo dữ liệu OpenStreetMap
+(ODbL, ghi nguồn trong trang), chế độ Bay/Đi bộ, kéo xoay/chụm phóng,
+WASD/mũi tên và cần gạt cảm ứng, 3 mức chất lượng Nhẹ/Cân bằng/Cao
+(điện thoại mặc định Nhẹ). Chạy thử: mở `index.html` qua máy chủ tĩnh
+(hoặc GitHub Pages) vì trang tải `data/geo-core.json`.
