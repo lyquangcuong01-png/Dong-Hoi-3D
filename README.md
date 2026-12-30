@@ -32,3 +32,17 @@ duyệt — mặt đất, biển, sông Nhật Lệ và bờ biển vẽ theo d�
 WASD/mũi tên và cần gạt cảm ứng, 3 mức chất lượng Nhẹ/Cân bằng/Cao
 (điện thoại mặc định Nhẹ). Chạy thử: mở `index.html` qua máy chủ tĩnh
 (hoặc GitHub Pages) vì trang tải `data/geo-core.json`.
+
+## Đợt 2 (30/12/2026)
+
+Đường và nhà mẫu khu lõi: `data/geo-batch2.json` lấy từ OpenStreetMap
+(ODbL, ghi nguồn trong trang và trong file dữ liệu, truy xuất 30/12/2026
+qua Overpass) — 656 đoạn đường (primary/secondary/tertiary/residential/
+unclassified/living_street) vẽ thành dải phẳng theo đúng hình học thật,
+cầu qua sông được nâng dần; 933 nhà mẫu dạng hộp + mái chóp InstancedMesh,
+trong đó 173 căn đặt tại vị trí footprint thật OSM có sẵn (mặt tiền theo
+mẫu vùng, không sao chép nhà thật), 760 căn còn lại là nhà mẫu đặt dọc mép
+đường thật trên đất liền (OSM chưa có đủ footprint khu này). Số nhà hiển
+thị theo chất lượng: Nhẹ 380, Cân bằng 700, Cao toàn bộ. Đợt 1 được Quy
+xác nhận đạt trên điện thoại thật ngày 30/12/2026 trước khi làm đợt 2.
+Chưa làm: 10 địa danh (đợt 3), chụp ảnh trong bản đồ (đợt 4).
