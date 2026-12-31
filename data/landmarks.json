@@ -1,1 +1,242 @@
-{"landmarks":[{"id":"quang-binh-quan","lat":null,"lon":null,"name_en":"","name_vi":"Quảng Bình Quan","passport_stamp":true,"sources":[],"summary_en":"","summary_vi":""},{"id":"thanh-co-dong-hoi","lat":null,"lon":null,"name_en":"","name_vi":"Thành cổ Đồng Hới","passport_stamp":true,"sources":[],"summary_en":"","summary_vi":""},{"id":"thap-chuong-tam-toa","lat":null,"lon":null,"name_en":"","name_vi":"Tháp chuông nhà thờ Tam Tòa","passport_stamp":true,"sources":[],"summary_en":"","summary_vi":""},{"id":"tuong-me-suot","lat":null,"lon":null,"name_en":"","name_vi":"Tượng mẹ Suốt","passport_stamp":true,"sources":[],"summary_en":"","summary_vi":""},{"id":"bo-ke-nhat-le","lat":null,"lon":null,"name_en":"","name_vi":"Bờ kè sông Nhật Lệ","passport_stamp":true,"sources":[],"summary_en":"","summary_vi":""},{"id":"cau-nhat-le","lat":null,"lon":null,"name_en":"","name_vi":"Cầu Nhật Lệ","passport_stamp":true,"sources":[],"summary_en":"","summary_vi":""},{"id":"bien-nhat-le","lat":null,"lon":null,"name_en":"","name_vi":"Biển Nhật Lệ","passport_stamp":true,"sources":[],"summary_en":"","summary_vi":""},{"id":"cho-dong-hoi","lat":null,"lon":null,"name_en":"","name_vi":"Chợ Đồng Hới","passport_stamp":true,"sources":[],"summary_en":"","summary_vi":""},{"id":"con-cat-bao-ninh","lat":null,"lon":null,"name_en":"","name_vi":"Cồn cát Bảo Ninh","passport_stamp":true,"sources":[],"summary_en":"","summary_vi":""},{"id":"lang-chai-my-canh","lat":null,"lon":null,"name_en":"","name_vi":"Làng chài Mỹ Cảnh","passport_stamp":true,"sources":[],"summary_en":"","summary_vi":""}],"note":"Khung dữ liệu sổ tay song ngữ. Tọa độ, nội dung và nguồn để trống có chủ ý: chỉ điền từ nguồn kiểm chứng được, không đoán.","project":"dong-hoi-3d"}
+{
+  "project": "dong-hoi-3d",
+  "schema_version": 1,
+  "note": "Dữ liệu sổ tay song ngữ đợt 3. Tọa độ kiểm chứng từ OpenStreetMap (ODbL) ngày 30/12/2026; điểm dạng vùng dùng điểm neo đại diện và ghi position_status=approx. Mô tả/nguồn giới thiệu chờ bản dữ liệu chốt từ đầu mối nội dung.",
+  "landmarks": [
+    {
+      "id": "quang-binh-quan",
+      "order": 1,
+      "name_vi": "Quảng Bình Quan",
+      "name_en": "Quang Binh Gate",
+      "lat": 17.463337,
+      "lon": 106.624053,
+      "position_status": "verified",
+      "position_note": "OpenStreetMap way 940004472 / node 8706712863.",
+      "summary_vi": "",
+      "summary_en": "",
+      "sources": [],
+      "passport_stamp": true,
+      "model": {
+        "type": "gate",
+        "rotation_deg": 0,
+        "scale": 1
+      },
+      "display": {
+        "label_height_m": 20,
+        "hit_radius_m": 16
+      }
+    },
+    {
+      "id": "thanh-co-dong-hoi",
+      "order": 2,
+      "name_vi": "Thành cổ Đồng Hới",
+      "name_en": "Dong Hoi Citadel",
+      "lat": 17.468052,
+      "lon": 106.622498,
+      "position_status": "approx",
+      "position_accuracy_m": 150,
+      "position_note": "Điểm neo đại diện khu thành cổ; chưa có đối tượng OpenStreetMap khớp tên, cần đối chiếu thêm trước khi chốt.",
+      "summary_vi": "",
+      "summary_en": "",
+      "sources": [],
+      "passport_stamp": true,
+      "model": {
+        "type": "citadel",
+        "rotation_deg": 0,
+        "scale": 1
+      },
+      "display": {
+        "label_height_m": 18,
+        "hit_radius_m": 20
+      }
+    },
+    {
+      "id": "thap-chuong-tam-toa",
+      "order": 3,
+      "name_vi": "Tháp chuông nhà thờ Tam Tòa",
+      "name_en": "Tam Toa Church Bell Tower",
+      "lat": 17.475001,
+      "lon": 106.62335,
+      "position_status": "verified",
+      "position_note": "OpenStreetMap way 343077412, Chứng tích nhà thờ Tam tòa, đường Nguyễn Du.",
+      "summary_vi": "",
+      "summary_en": "",
+      "sources": [],
+      "passport_stamp": true,
+      "model": {
+        "type": "bell_tower",
+        "rotation_deg": 0,
+        "scale": 1
+      },
+      "display": {
+        "label_height_m": 30,
+        "hit_radius_m": 14
+      }
+    },
+    {
+      "id": "tuong-me-suot",
+      "order": 4,
+      "name_vi": "Tượng mẹ Suốt",
+      "name_en": "Mother Suot Monument",
+      "lat": 17.465459,
+      "lon": 106.627142,
+      "position_status": "verified",
+      "position_note": "OpenStreetMap node 8716478190, Tượng đài Mẹ Suốt, đường Quách Xuân Kỳ.",
+      "summary_vi": "",
+      "summary_en": "",
+      "sources": [],
+      "passport_stamp": true,
+      "model": {
+        "type": "statue",
+        "rotation_deg": 0,
+        "scale": 1
+      },
+      "display": {
+        "label_height_m": 22,
+        "hit_radius_m": 14
+      }
+    },
+    {
+      "id": "bo-ke-nhat-le",
+      "order": 5,
+      "name_vi": "Bờ kè sông Nhật Lệ",
+      "name_en": "Nhat Le River Embankment",
+      "lat": 17.466912,
+      "lon": 106.627876,
+      "position_status": "approx",
+      "position_accuracy_m": 100,
+      "position_note": "Điểm neo trên đoạn bờ kè sông Nhật Lệ phía bắc tượng Mẹ Suốt (lệch khỏi điểm tượng để nhãn không chồng nhau), Quy duyệt 31/12/2026.",
+      "summary_vi": "",
+      "summary_en": "",
+      "sources": [],
+      "passport_stamp": true,
+      "model": {
+        "type": "embankment",
+        "rotation_deg": 0,
+        "scale": 1
+      },
+      "display": {
+        "label_height_m": 14,
+        "hit_radius_m": 18
+      }
+    },
+    {
+      "id": "cau-nhat-le",
+      "order": 6,
+      "name_vi": "Cầu Nhật Lệ",
+      "name_en": "Nhat Le Bridge",
+      "lat": 17.472365,
+      "lon": 106.626994,
+      "position_status": "verified",
+      "position_note": "OpenStreetMap node 5323866724 trên Cầu Nhật Lệ 1; đợt 3 dựng cầu low-poly tối thiểu theo quyết định của Quy.",
+      "summary_vi": "",
+      "summary_en": "",
+      "sources": [],
+      "passport_stamp": true,
+      "model": {
+        "type": "bridge",
+        "rotation_deg": 0,
+        "scale": 1
+      },
+      "display": {
+        "label_height_m": 24,
+        "hit_radius_m": 22
+      }
+    },
+    {
+      "id": "bien-nhat-le",
+      "order": 7,
+      "name_vi": "Biển Nhật Lệ",
+      "name_en": "Nhat Le Beach",
+      "lat": 17.491054,
+      "lon": 106.627149,
+      "position_status": "approx",
+      "position_accuracy_m": 200,
+      "position_note": "OpenStreetMap node 9946489226, Bãi biển Nhật Lệ; điểm neo đại diện bãi tắm, nằm khoảng 3,1 km phía bắc Quảng Bình Quan.",
+      "summary_vi": "",
+      "summary_en": "",
+      "sources": [],
+      "passport_stamp": true,
+      "model": {
+        "type": "beach",
+        "rotation_deg": 0,
+        "scale": 1
+      },
+      "display": {
+        "label_height_m": 16,
+        "hit_radius_m": 24
+      }
+    },
+    {
+      "id": "cho-dong-hoi",
+      "order": 8,
+      "name_vi": "Chợ Đồng Hới",
+      "name_en": "Dong Hoi Market",
+      "lat": 17.46404,
+      "lon": 106.627272,
+      "position_status": "verified",
+      "position_note": "OpenStreetMap way 87200797, tâm khu chợ Đồng Hới.",
+      "summary_vi": "",
+      "summary_en": "",
+      "sources": [],
+      "passport_stamp": true,
+      "model": {
+        "type": "market",
+        "rotation_deg": 0,
+        "scale": 1
+      },
+      "display": {
+        "label_height_m": 18,
+        "hit_radius_m": 20
+      }
+    },
+    {
+      "id": "con-cat-bao-ninh",
+      "order": 9,
+      "name_vi": "Cồn cát Bảo Ninh",
+      "name_en": "Bao Ninh Sand Dunes",
+      "lat": 17.484192,
+      "lon": 106.63124,
+      "position_status": "approx",
+      "position_accuracy_m": 300,
+      "position_note": "Điểm neo đại diện vùng cát Bảo Ninh; chưa có đối tượng OpenStreetMap khớp tên, cần đối chiếu thêm trước khi chốt.",
+      "summary_vi": "",
+      "summary_en": "",
+      "sources": [],
+      "passport_stamp": true,
+      "model": {
+        "type": "dune",
+        "rotation_deg": 0,
+        "scale": 1
+      },
+      "display": {
+        "label_height_m": 20,
+        "hit_radius_m": 26
+      }
+    },
+    {
+      "id": "lang-chai-my-canh",
+      "order": 10,
+      "name_vi": "Làng chài Mỹ Cảnh",
+      "name_en": "My Canh Fishing Village",
+      "lat": 17.475837,
+      "lon": 106.632576,
+      "position_status": "approx",
+      "position_accuracy_m": 300,
+      "position_note": "Điểm neo tại Sân cộng đồng Mỹ Cảnh, Bảo Ninh, Quy duyệt 31/12/2026; đối chiếu Nhà văn hóa Mỹ Cảnh 17.474071, 106.630669 cách khoảng 281 m.",
+      "summary_vi": "",
+      "summary_en": "",
+      "sources": [],
+      "passport_stamp": true,
+      "model": {
+        "type": "fishing_village",
+        "rotation_deg": 0,
+        "scale": 1
+      },
+      "display": {
+        "label_height_m": 16,
+        "hit_radius_m": 22
+      }
+    }
+  ]
+}

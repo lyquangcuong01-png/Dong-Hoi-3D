@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Đồng Hới 3D (tên tạm) — Đợt 2: đường ven sông và nhà mẫu</title>
+<title>Đồng Hới 3D (tên tạm) — Đợt 3: 10 địa danh và sổ thông hành</title>
 <style>
  html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#bfe3f2}
  #c{position:fixed;inset:0;touch-action:none}
@@ -17,6 +17,29 @@
  #joy{position:fixed;right:18px;bottom:18px;width:118px;height:118px;border-radius:50%;background:rgba(255,255,255,.35);border:2px solid rgba(255,255,255,.8);z-index:5;touch-action:none}
  #knob{position:absolute;left:39px;top:39px;width:40px;height:40px;border-radius:50%;background:rgba(11,126,164,.9)}
  #msg{position:fixed;inset:0;display:grid;place-items:center;z-index:9;color:#073b4c;font-size:18px;background:#bfe3f2;text-align:center;padding:20px}
+ .panel{position:fixed;z-index:6;background:rgba(255,255,255,.96);border-radius:16px;box-shadow:0 4px 24px rgba(0,0,0,.22);color:#073b4c;padding:14px 16px}
+ #card{left:10px;bottom:64px;width:min(360px,calc(100vw - 52px));display:none}
+ #card h2{margin:2px 34px 6px 0;font-size:20px;line-height:1.25}
+ #card .num{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#0b7ea4;color:#fff;font-weight:700;margin-right:6px;vertical-align:-6px}
+ #card p{margin:6px 0;line-height:1.45;font-size:15px}
+ #card .meta{font-size:12px;color:#3d6b7a}
+ #card .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+ #card .row button{padding:9px 13px;font-size:14px}
+ #cardClose{position:absolute;top:8px;right:8px;width:34px;height:34px;padding:0;font-size:18px}
+ #cardSources{font-size:13px;margin-top:8px}
+ #cardSources a{color:#0b7ea4}
+ #passport{right:10px;top:118px;width:min(340px,calc(100vw - 52px));display:none}
+ #passport h2{margin:0 34px 4px 0;font-size:18px}
+ #passport .sub{font-size:13px;color:#3d6b7a;margin-bottom:10px}
+ #stampGrid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+ .stamp{border:2px dashed #9db8c0;border-radius:12px;min-height:58px;padding:6px 2px;background:#f4fafc;color:#3d6b7a;font-size:11px;line-height:1.25;box-shadow:none}
+ .stamp b{display:block;font-size:17px;color:#073b4c}
+ .stamp.done{border-style:solid;border-color:#0b7ea4;background:#e2f3f9;color:#073b4c}
+ .stamp.pending{opacity:.55}
+ #passportReset{margin-top:10px;padding:8px 12px;font-size:13px}
+ #toast{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);z-index:8;background:rgba(7,59,76,.92);color:#fff;border-radius:999px;padding:9px 16px;font-size:14px;display:none;max-width:88vw;text-align:center}
+ #debug{position:fixed;left:10px;top:118px;z-index:7;background:rgba(0,0,0,.72);color:#b6ffb6;font:12px/1.5 monospace;border-radius:10px;padding:8px 10px;display:none;white-space:pre}
+ @media (max-width:560px){#card{bottom:148px}#passport{top:auto;bottom:148px}.credit{display:none}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 </head>
@@ -24,13 +47,43 @@
 <canvas id="c"></canvas>
 <div id="msg">Đang tải Đồng Hới 3D…</div>
 <div class="bar">
- <div class="title">Đồng Hới 3D <small>Đợt 2 · đường ven sông + nhà mẫu · tên tạm</small></div>
+ <div class="title">Đồng Hới 3D <small>Đợt 3 · 10 địa danh + sổ thông hành · tên tạm</small></div>
  <button id="fly" class="on">Bay</button>
  <button id="walk">Đi bộ</button>
  <button id="quality">Chất lượng: Nhẹ</button>
+ <button id="passportBtn">Sổ thông hành 0/10</button>
 </div>
 <div class="credit">Dữ liệu sông/bờ biển/đường/vị trí nhà: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> (ODbL). Bản đồ minh họa, không dùng cho định vị/điều hướng. Kéo để xoay, chụm/lăn để phóng, phím WASD/mũi tên hoặc cần gạt để di chuyển.</div>
 <div id="joy"><div id="knob"></div></div>
+<div id="card" class="panel" role="dialog" aria-live="polite">
+ <button id="cardClose" aria-label="Đóng">×</button>
+ <h2><span class="num" id="cardNum"></span><span id="cardName"></span></h2>
+ <p id="cardSummary"></p>
+ <div class="meta" id="cardMeta"></div>
+ <div id="cardSources"></div>
+ <div class="row">
+  <button id="cardFly">Bay tới đây</button>
+  <button id="cardLang">EN</button>
+ </div>
+</div>
+<div id="passport" class="panel">
+ <button id="passportClose" aria-label="Đóng" style="position:absolute;top:8px;right:8px;width:34px;height:34px;padding:0;font-size:18px">×</button>
+ <h2>Sổ thông hành</h2>
+ <div class="sub" id="passportSub">Chạm vào địa danh để mở thẻ và đóng dấu.</div>
+ <div id="stampGrid"></div>
+ <button id="passportReset">Đặt lại sổ</button>
+</div>
+<div id="toast"></div>
+<div id="debug"></div>
+<script>
+// Phân biệt lỗi CDN Three.js với lỗi dữ liệu: module chính đặt cờ khi cảnh sẵn sàng.
+setTimeout(function(){
+ if(!window.__dh3dReady){
+  var m=document.getElementById('msg');
+  if(m)m.textContent='Không tải được thư viện 3D (CDN) hoặc dữ liệu bản đồ. Kiểm tra mạng rồi tải lại trang.';
+ }
+},15000);
+</script>
 <script type="module">
 import * as THREE from 'three';
 const canvas=document.getElementById('c');
@@ -45,7 +98,7 @@ const sun=new THREE.DirectionalLight(0xfff2d8,2.0); sun.position.set(900,1400,50
 const QUALITY=[
  {name:'Nhẹ',dpr:1,trees:220,houses:380,shadow:false},
  {name:'Cân bằng',dpr:1.5,trees:650,houses:700,shadow:false},
- {name:'Cao',dpr:2,trees:1400,houses:100000,shadow:true}];
+ {name:'Cao',dpr:2,trees:1400,houses:100000,shadow:false}];
 let qi=matchMedia('(pointer:coarse)').matches?0:1;
 
 function shapeFrom(pts){const s=new THREE.Shape();pts.forEach((p,i)=>i?s.lineTo(p[0],-p[1]):s.moveTo(p[0],-p[1]));return s;}
@@ -101,6 +154,329 @@ function makeTrees(n){
  scene.add(treeMesh);
 }
 
+
+// ===== Đợt 3: địa danh, thẻ song ngữ, sổ thông hành =====
+// Hệ tọa độ cảnh hiện có: [x,z] mét cục bộ, x tăng về đông, z tăng về NAM
+// (kiểm chứng: đường Quách Xuân Kỳ quanh tượng Mẹ Suốt lat 17.465459 nằm ở
+// z≈+2161 trong geo-batch2.json; tim sông chạy từ z lớn ở thượng nguồn về
+// cửa sông z≈0). Vì vậy z=(17.485-lat)*110574 để khớp đường/nhà/sông đợt 2.
+const CENTER={lat:17.485,lon:106.625};
+const BOUNDS={minX:-1900,maxX:1900,minZ:-1700,maxZ:3100};
+const latLonToXZ=(lat,lon)=>[
+ (lon-CENTER.lon)*111320*Math.cos(CENTER.lat*Math.PI/180),
+ (CENTER.lat-lat)*110574];
+const clampBounds=v=>{v.x=Math.max(BOUNDS.minX,Math.min(BOUNDS.maxX,v.x));
+ v.z=Math.max(BOUNDS.minZ,Math.min(BOUNDS.maxZ,v.z));return v;};
+
+let landmarks=[], landmarkById=new Map(), placedLandmarks=[];
+let cardLang='vi', currentLandmark=null, flyAnim=null;
+let landmarkDrawCalls=0, landmarkTriangles=0;
+const PASS_KEY='dong-hoi-3d:passport:v1';
+let passport={v:1,stamps:{}};
+try{
+ const raw=localStorage.getItem(PASS_KEY);
+ if(raw){const parsed=JSON.parse(raw);
+  if(parsed&&parsed.v===1&&parsed.stamps&&typeof parsed.stamps==='object')passport=parsed;}
+}catch(e){console.warn('Không đọc được sổ thông hành, khởi tạo lại.',e);}
+function savePassport(){try{localStorage.setItem(PASS_KEY,JSON.stringify(passport));}catch(e){}}
+let toastTimer=0;
+function toast(text){
+ const el=document.getElementById('toast'); el.textContent=text; el.style.display='block';
+ clearTimeout(toastTimer); toastTimer=setTimeout(()=>el.style.display='none',3200);
+}
+
+// Gộp mọi khối của một địa danh thành 1 mesh vertexColors (1 draw call/điểm).
+const GEO={
+ box:new THREE.BoxGeometry(1,1,1),
+ cone6:new THREE.ConeGeometry(0.5,1,6),
+ cone8:new THREE.ConeGeometry(0.5,1,8),
+ cone4:new THREE.ConeGeometry(0.72,1,4),
+ cyl8:new THREE.CylinderGeometry(0.5,0.5,1,8),
+ cyl6:new THREE.CylinderGeometry(0.5,0.5,1,6),
+ sphere:new THREE.SphereGeometry(0.5,8,6)
+};
+GEO.cone4.rotateY(Math.PI/4);
+const landmarkMat=new THREE.MeshLambertMaterial({vertexColors:true});
+class Parts{
+ constructor(){this.list=[];}
+ add(geo,x,y,z,sx,sy,sz,color,rotY=0,rotX=0,rotZ=0){
+  this.list.push({geo,x,y,z,sx,sy,sz,color,rotY,rotX,rotZ});return this;}
+ box(x,y,z,sx,sy,sz,color,rotY=0,rotX=0,rotZ=0){return this.add(GEO.box,x,y,z,sx,sy,sz,color,rotY,rotX,rotZ);}
+ cone(x,y,z,sx,sy,sz,color,rotY=0){return this.add(GEO.cone8,x,y,z,sx,sy,sz,color,rotY);}
+ roof(x,y,z,sx,sy,sz,color,rotY=0){return this.add(GEO.cone4,x,y,z,sx,sy,sz,color,rotY);}
+ cyl(x,y,z,sx,sy,sz,color,rotX=0,rotZ=0){return this.add(GEO.cyl8,x,y,z,sx,sy,sz,color,0,rotX,rotZ);}
+ ball(x,y,z,sx,sy,sz,color){return this.add(GEO.sphere,x,y,z,sx,sy,sz,color);}
+ build(){
+  const pos=[],nor=[],col=[]; const c=new THREE.Color(), m=new THREE.Matrix4(),
+   q=new THREE.Quaternion(), e=new THREE.Euler(), v=new THREE.Vector3(), sc=new THREE.Vector3();
+  for(const part of this.list){
+   const g=part.geo.index?part.geo.toNonIndexed():part.geo.clone();
+   e.set(part.rotX,part.rotY,part.rotZ); q.setFromEuler(e);
+   v.set(part.x,part.y,part.z); sc.set(part.sx,part.sy,part.sz);
+   m.compose(v,q,sc); g.applyMatrix4(m);
+   const pa=g.getAttribute('position'), na=g.getAttribute('normal');
+   c.setHex(part.color);
+   for(let i=0;i<pa.count;i++){
+    pos.push(pa.getX(i),pa.getY(i),pa.getZ(i));
+    nor.push(na.getX(i),na.getY(i),na.getZ(i));
+    col.push(c.r,c.g,c.b);
+   }
+   g.dispose();
+  }
+  const geo=new THREE.BufferGeometry();
+  geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+  geo.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));
+  geo.setAttribute('color',new THREE.Float32BufferAttribute(col,3));
+  landmarkTriangles+=pos.length/9;
+  return new THREE.Mesh(geo,landmarkMat);
+ }
+}
+const C={cream:0xf6ead2,white:0xf7f3e8,brick:0xb5502f,roof:0x9c4a32,dark:0x33565f,
+ teal:0x0b7ea4,sand:0xf0dfae,stone:0x9aa5a8,green:0x2f7d3a,wood:0x7a4a35,
+ orange:0xe07b39,red:0xc23b2e,blue:0x2e7fb8,grey:0x6b7078};
+function buildModel(type){
+ const p=new Parts();
+ const tree=(x,z,s=1)=>{p.cyl(x,3*s,z,1.2*s,6*s,1.2*s,C.wood);
+  p.add(GEO.cone6,x,11*s,z,11*s,13*s,11*s,C.green);};
+ const house=(x,z,rot,wall,roof)=>{p.box(x,4,z,13,8,11,wall,rot);
+  p.roof(x,11,z,16,6,14,roof,rot);};
+ switch(type){
+ case 'gate':
+  p.box(0,2,0,54,4,20,C.stone);
+  [-19,19].forEach(x=>{p.box(x,13,0,13,26,16,C.brick);p.roof(x,30,0,18,9,21,C.roof);});
+  p.box(0,25,0,30,9,15,C.cream); p.roof(0,33,0,38,8,20,C.roof);
+  p.box(0,10,0,15,20,17,C.dark); break;
+ case 'citadel':
+  p.box(0,6,0,86,12,13,C.brick);
+  p.box(-46,6,16,13,12,46,C.brick); p.box(46,6,16,13,12,46,C.brick);
+  for(let x=-40;x<=40;x+=10)p.box(x,14,0,6,4,14,C.brick);
+  p.box(0,15,0,17,30,17,C.cream); p.roof(0,34,0,23,9,23,C.roof);
+  p.box(0,7,-1,9,14,15,C.dark); break;
+ case 'bell_tower':
+  p.box(0,3,0,30,6,30,C.stone);
+  p.box(0,24,0,16,42,16,0xe8dcc4);
+  p.box(0,34,8.2,7,13,1.2,C.dark); p.box(0,18,8.2,6,10,1.2,C.dark);
+  p.box(0,47,0,20,5,20,C.brick); p.roof(0,56,0,22,14,22,C.roof);
+  p.box(0,66,0,1.4,8,1.4,C.dark); p.box(0,67,0,5,1.4,1.4,C.dark);
+  tree(-20,12,0.9); tree(21,10,0.8); break;
+ case 'statue':
+  p.box(0,3,0,34,6,34,C.stone); p.box(0,10,0,17,9,17,C.cream);
+  p.add(GEO.cone8,0,25,0,15,22,15,0xd9c9a8);
+  p.ball(0,38,0,6,7,6,0xe8c39a);
+  p.cyl(7,31,0,2.4,15,2.4,0xd9c9a8,0,-0.9);
+  p.cyl(-6,28,2,2.2,12,2.2,0xd9c9a8,0.5,0.6);
+  tree(-24,-8,0.9); tree(24,-8,0.9); break;
+ case 'embankment':
+  p.box(0,2,0,30,4,90,C.stone); p.box(9,1,0,12,2,90,C.sand);
+  for(let z=-40;z<=40;z+=10)p.cyl(13,5,z,0.8,6,0.8,C.teal);
+  p.box(13,8,0,1,1,90,C.teal);
+  [-28,0,28].forEach(z=>{p.cyl(-10,7,z,0.9,14,0.9,C.dark);p.ball(-10,15,z,3.4,3.4,3.4,0xfff2d8);});
+  break;
+ case 'bridge':{
+  // Mặt cầu vòng cung nhẹ theo trục x (đông–tây), trụ và lan can tối thiểu.
+  const seg=9, len=430;
+  for(let i=0;i<seg;i++){
+   const t=(i+0.5)/seg, x=-len/2+len*t, y=13+Math.sin(t*Math.PI)*7;
+   const slope=Math.atan2(Math.cos(t*Math.PI)*7*Math.PI/len,1);
+   p.box(x,y,0,len/seg+1,2.4,17,C.grey,0,0,-slope);
+   p.box(x,y+3.4,-8.2,len/seg+1,1,0.8,C.teal,0,0,-slope);
+   p.box(x,y+3.4,8.2,len/seg+1,1,0.8,C.teal,0,0,-slope);
+  }
+  [-150,-50,50,150].forEach(x=>{
+   const t=(x+len/2)/len, y=13+Math.sin(t*Math.PI)*7;
+   p.box(x,y/2-1,-5.5,7,y,4,C.stone); p.box(x,y/2-1,5.5,7,y,4,C.stone);
+   p.box(x,y-3,0,9,2.4,16,C.stone);
+  });
+  for(let x=-200;x<=200;x+=40){
+   const t=(x+len/2)/len, y=13+Math.sin(t*Math.PI)*7;
+   p.cyl(x,y+6,-8,0.7,9,0.7,C.dark); p.ball(x,y+11,-8,2.6,2.6,2.6,0xfff2d8);
+   p.cyl(x,y+6,8,0.7,9,0.7,C.dark); p.ball(x,y+11,8,2.6,2.6,2.6,0xfff2d8);
+  }
+  break;}
+ case 'beach':
+  p.cyl(0,1,0,90,2,60,C.sand);
+  [[-24,-8,C.orange],[2,10,C.teal],[26,-12,C.red],[-4,-20,C.blue]].forEach(([x,z,col])=>{
+   p.cyl(x,5,z,0.7,10,0.7,C.white); p.cone(x,11,z,17,5,17,col);});
+  p.box(30,7,16,12,10,10,C.cream); p.roof(30,15,16,16,6,14,C.roof);
+  tree(-38,16,1); tree(42,-4,0.9); break;
+ case 'market':
+  p.box(0,8,0,64,16,40,C.cream);
+  p.roof(0,22,0,74,13,50,C.roof);
+  p.box(0,17,0,30,7,20,C.brick);
+  for(let x=-26;x<=26;x+=13){
+   p.box(x,5,23,11,10,1.4,C.dark);
+   p.box(x,11,25,13,1,8,x%26?C.orange:C.teal,0,0.35);
+  }
+  break;
+ case 'dune':
+  p.ball(-26,0,6,80,20,52,C.sand); p.ball(24,0,-8,96,27,60,0xe8d9a8);
+  p.ball(2,0,24,70,15,42,C.sand);
+  [[-34,18],[-8,-16],[18,14],[40,-20],[6,30]].forEach(([x,z])=>
+   p.add(GEO.cone6,x,7,z,7,11,7,C.green));
+  tree(46,18,0.9); break;
+ case 'fishing_village':
+  house(-24,-12,0.2,C.cream,C.roof); house(0,-18,-0.15,C.white,C.brick);
+  house(24,-10,0.3,0xf3d9b8,C.roof); house(-12,8,0.5,C.white,0x46617a);
+  house(16,10,-0.4,C.cream,C.brick);
+  [[-18,26,C.blue],[14,28,C.red]].forEach(([x,z,col])=>{
+   p.box(x,2.5,z,20,4,6,col,0.25); p.cyl(x,10,z,0.8,15,0.8,C.wood);});
+  tree(-38,4,0.9); tree(38,2,0.9); break;
+ default:
+  p.cyl(0,11,0,7,22,7,C.teal); p.ball(0,27,0,11,11,11,C.orange);
+  p.box(0,2,0,22,4,22,C.stone);
+ }
+ return p.build();
+}
+function labelSprite(order){
+ const cv=document.createElement('canvas'); cv.width=cv.height=96;
+ const g=cv.getContext('2d');
+ g.beginPath(); g.arc(48,48,42,0,Math.PI*2);
+ g.fillStyle='#0b7ea4'; g.fill(); g.lineWidth=6; g.strokeStyle='#fff'; g.stroke();
+ g.fillStyle='#fff'; g.font='bold 46px system-ui,sans-serif';
+ g.textAlign='center'; g.textBaseline='middle'; g.fillText(String(order),48,50);
+ const tex=new THREE.CanvasTexture(cv); tex.colorSpace=THREE.SRGBColorSpace;
+ const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,depthTest:false,transparent:true}));
+ sp.scale.set(30,30,1); sp.renderOrder=10; return sp;
+}
+function buildEmbankment(statue){
+ // Bờ kè bối cảnh dọc bờ tây sông Nhật Lệ, neo theo tượng Mẹ Suốt (điểm 4).
+ // Địa danh 5 (bờ kè, điểm neo Quy duyệt 31/12/2026 tại x≈305, z≈2000) dựng
+ // đoạn mô hình 90 m chồng lên dải bối cảnh này, chỉ một nhãn số 5.
+ const p=new Parts();
+ const x0=statue.x+78, z0=statue.z+40, len=560;
+ p.box(x0,2.2,z0,34,4.4,len,C.stone);
+ p.box(x0+22,1.1,z0,14,2.2,len,C.sand);
+ p.box(x0+34,0.5,z0,12,1,len,0x35a6c9);
+ for(let dz=-len/2+12;dz<len/2;dz+=28)p.cyl(x0+15,6,z0+dz,0.9,7,0.9,C.teal);
+ p.box(x0+15,9.4,z0,1.1,1.1,len,C.teal);
+ for(let dz=-len/2+40;dz<len/2;dz+=80){
+  p.cyl(x0-12,8,z0+dz,0.9,16,0.9,C.dark);
+  p.ball(x0-12,17,z0+dz,3.6,3.6,3.6,0xfff2d8);
+  p.add(GEO.cone6,x0-14,10,z0+dz+34,12,15,12,C.green);
+ }
+ const mesh=p.build(); scene.add(mesh); landmarkDrawCalls++;
+}
+function placeLandmarks(data){
+ landmarks=Array.isArray(data&&data.landmarks)?data.landmarks:[];
+ landmarkById=new Map(landmarks.map(l=>[l.id,l]));
+ placedLandmarks=[];
+ for(const lm of landmarks){
+  if(typeof lm.lat!=='number'||typeof lm.lon!=='number'){
+   console.warn('Địa danh chưa có tọa độ, bỏ qua khi dựng:',lm.id); continue;
+  }
+  const [x,z]=latLonToXZ(lm.lat,lm.lon);
+  const scale=(lm.model&&lm.model.scale)||1;
+  const mesh=buildModel((lm.model&&lm.model.type)||'generic');
+  mesh.position.set(x,1.2,z);
+  mesh.rotation.y=-(((lm.model&&lm.model.rotation_deg)||0)*Math.PI/180);
+  mesh.scale.setScalar(scale);
+  scene.add(mesh); landmarkDrawCalls++;
+  const labelH=(lm.display&&lm.display.label_height_m)||18;
+  const label=labelSprite(lm.order);
+  label.position.set(x,labelH+16,z); scene.add(label); landmarkDrawCalls++;
+  placedLandmarks.push({...lm,x,z,labelY:labelH+16,
+   hitR:(lm.display&&lm.display.hit_radius_m)||16});
+ }
+ const statue=placedLandmarks.find(l=>l.id==='tuong-me-suot');
+ if(statue)buildEmbankment(statue);
+ renderPassport();
+}
+const landmarksPromise=fetch('data/landmarks.json')
+ .then(r=>{if(!r.ok)throw new Error('landmarks '+r.status);return r.json();})
+ .then(placeLandmarks)
+ .catch(err=>{
+  console.warn('Không tải được dữ liệu địa danh; cảnh chính vẫn chạy.',err);
+  toast('Không tải được dữ liệu địa danh. Bản đồ vẫn dùng được.');
+  renderPassport();
+ });
+
+function stampCount(){return landmarks.filter(l=>l.passport_stamp&&passport.stamps[l.id]).length;}
+function renderPassport(){
+ const total=landmarks.filter(l=>l.passport_stamp).length||10;
+ document.getElementById('passportBtn').textContent=
+  'Sổ thông hành '+stampCount()+'/'+total;
+ const grid=document.getElementById('stampGrid'); grid.textContent='';
+ const sorted=[...landmarks].sort((a,b)=>a.order-b.order);
+ for(const lm of sorted){
+  const b=document.createElement('button'); b.className='stamp';
+  const done=!!passport.stamps[lm.id];
+  const hasCoords=typeof lm.lat==='number'&&typeof lm.lon==='number';
+  if(done)b.classList.add('done'); if(!hasCoords)b.classList.add('pending');
+  const num=document.createElement('b'); num.textContent=done?'✓ '+lm.order:lm.order;
+  const name=document.createElement('span');
+  name.textContent=cardLang==='vi'?lm.name_vi:(lm.name_en||lm.name_vi);
+  b.append(num,name);
+  b.onclick=()=>{
+   if(!hasCoords){toast((cardLang==='vi'?lm.name_vi:lm.name_en)+' — '+
+     (cardLang==='vi'?'chưa chốt tọa độ.':'location not confirmed yet.'));return;}
+   const placed=placedLandmarks.find(p=>p.id===lm.id);
+   if(placed){openCard(placed);flyTo(placed);}
+  };
+  grid.appendChild(b);
+ }
+ document.getElementById('passportSub').textContent=cardLang==='vi'
+  ?'Đã đóng dấu '+stampCount()+'/'+total+'. Chạm địa danh để mở thẻ và đóng dấu.'
+  :'Stamped '+stampCount()+'/'+total+'. Tap a landmark to open its card and stamp it.';
+}
+function safeSourceUrl(url){
+ try{const u=new URL(url);return(u.protocol==='http:'||u.protocol==='https:')?u.href:null;}
+ catch(e){return null;}
+}
+function openCard(lm){
+ currentLandmark=lm;
+ const vi=cardLang==='vi';
+ document.getElementById('cardNum').textContent=lm.order;
+ document.getElementById('cardName').textContent=vi?lm.name_vi:(lm.name_en||lm.name_vi);
+ const summary=vi?lm.summary_vi:lm.summary_en;
+ document.getElementById('cardSummary').textContent=summary&&summary.trim()
+  ?summary:(vi?'Đang cập nhật nội dung giới thiệu.':'Introduction coming soon.');
+ const meta=[];
+ if(lm.position_status==='approx')meta.push(vi?'Vị trí đại diện (approx)':'Representative location (approx)');
+ if(typeof lm.position_accuracy_m==='number')
+  meta.push((vi?'Độ chính xác khoảng ±':'Accuracy about ±')+lm.position_accuracy_m+' m');
+ document.getElementById('cardMeta').textContent=meta.join(' · ');
+ const srcBox=document.getElementById('cardSources'); srcBox.textContent='';
+ const sources=Array.isArray(lm.sources)?lm.sources:[];
+ const valid=sources.map(s=>({...s,href:safeSourceUrl(s&&s.url)})).filter(s=>s.href);
+ if(valid.length){
+  const label=document.createElement('span');
+  label.textContent=(vi?'Nguồn: ':'Sources: '); srcBox.appendChild(label);
+  valid.forEach((s,i)=>{
+   const a=document.createElement('a'); a.href=s.href; a.target='_blank';
+   a.rel='noopener noreferrer'; a.textContent=s.title||s.href;
+   srcBox.appendChild(a);
+   if(i<valid.length-1)srcBox.appendChild(document.createTextNode(' · '));
+  });
+ }
+ document.getElementById('cardFly').textContent=vi?'Bay tới đây':'Fly here';
+ document.getElementById('cardLang').textContent=vi?'EN':'VI';
+ document.getElementById('card').style.display='block';
+ if(lm.passport_stamp&&typeof lm.lat==='number'&&!passport.stamps[lm.id]){
+  passport.stamps[lm.id]=new Date().toISOString(); savePassport(); renderPassport();
+  toast(vi?'Đã đóng dấu sổ thông hành: '+lm.name_vi:'Passport stamped: '+(lm.name_en||lm.name_vi));
+ }
+}
+function flyTo(lm){
+ setMode('fly');
+ flyAnim={t:0,fromX:target.x,fromZ:target.z,fromDist:dist,
+  toX:lm.x,toZ:lm.z,toDist:430};
+}
+document.getElementById('cardClose').onclick=()=>{
+ document.getElementById('card').style.display='none'; currentLandmark=null;};
+document.getElementById('cardLang').onclick=()=>{
+ cardLang=cardLang==='vi'?'en':'vi';
+ if(currentLandmark)openCard(currentLandmark); renderPassport();};
+document.getElementById('cardFly').onclick=()=>{if(currentLandmark)flyTo(currentLandmark);};
+const passportPanel=document.getElementById('passport');
+document.getElementById('passportBtn').onclick=()=>{
+ passportPanel.style.display=passportPanel.style.display==='block'?'none':'block';
+ renderPassport();};
+document.getElementById('passportClose').onclick=()=>passportPanel.style.display='none';
+document.getElementById('passportReset').onclick=()=>{
+ passport={v:1,stamps:{}}; savePassport(); renderPassport();
+ toast(cardLang==='vi'?'Đã đặt lại sổ thông hành.':'Passport reset.');};
+renderPassport();
+
 async function loadGeo(){
  const r=await fetch('data/geo-core.json'); if(!r.ok) throw new Error('geo');
  const geo=await r.json(); geoData=geo;
@@ -118,7 +494,7 @@ async function loadGeo(){
  geo.coastlines_m.forEach(p=>ribbon(p,90,0xf0dfae,1.0));
  await loadBatch2();
  makeTrees(QUALITY[qi].trees);
- document.getElementById('msg').remove();
+ window.__dh3dReady=true; document.getElementById('msg').remove();
 }
 // Đợt 2: đường OSM gộp một mesh + nhà mẫu InstancedMesh (vị trí footprint thật
 // nơi OSM có, còn lại nhà mẫu dọc mép đường trên đất liền)
@@ -195,7 +571,7 @@ function applyHouseCount(){
  const n=Math.min(QUALITY[qi].houses,houseTotal);
  houseMeshes.forEach(m=>m.count=n);
 }
-loadGeo().catch(()=>{document.getElementById('msg').textContent='Không tải được dữ liệu bản đồ. Kiểm tra mạng rồi tải lại trang.';});
+loadGeo().catch(()=>{window.__dh3dReady=true;document.getElementById('msg').textContent='Không tải được dữ liệu bản đồ (geo). Kiểm tra mạng rồi tải lại trang.';});
 
 // Điều khiển: bay/đi bộ, kéo xoay, chụm phóng, WASD + cần gạt cảm ứng
 let mode='fly', yaw=2.65, pitch=0.52, dist=1500;
@@ -219,6 +595,25 @@ canvas.addEventListener('pointermove',e=>{
 });
 const endPointer=e=>{pointers.delete(e.pointerId);lastPinch=0;};
 canvas.addEventListener('pointerup',endPointer); canvas.addEventListener('pointercancel',endPointer);
+// Chọn địa danh: chạm ngắn, ít dịch chuyển; điểm gần nhất trong ~44px màn hình.
+let tapStart=null;
+canvas.addEventListener('pointerdown',e=>{
+ tapStart=pointers.size===1?{x:e.clientX,y:e.clientY,t:performance.now()}:null;});
+canvas.addEventListener('pointerup',e=>{
+ if(!tapStart)return;
+ const moved=Math.hypot(e.clientX-tapStart.x,e.clientY-tapStart.y);
+ const held=performance.now()-tapStart.t; tapStart=null;
+ if(moved>8||held>600||!placedLandmarks.length)return;
+ const v=new THREE.Vector3(); let best=null,bestD=44;
+ for(const lm of placedLandmarks){
+  v.set(lm.x,lm.labelY,lm.z).project(camera);
+  if(v.z>1)continue;
+  const sx=(v.x*0.5+0.5)*innerWidth, sy=(-v.y*0.5+0.5)*innerHeight;
+  const d=Math.hypot(sx-e.clientX,sy-e.clientY);
+  if(d<bestD){bestD=d;best=lm;}
+ }
+ if(best)openCard(best);
+});
 canvas.addEventListener('wheel',e=>{e.preventDefault();dist=Math.max(120,Math.min(4200,dist*(e.deltaY>0?1.12:0.89)));},{passive:false});
 
 const joy=document.getElementById('joy'), knob=document.getElementById('knob');
@@ -251,6 +646,10 @@ function resize(){
 addEventListener('resize',resize);
 applyQuality();
 
+const debugOn=new URLSearchParams(location.search).has('debug');
+const debugEl=document.getElementById('debug');
+if(debugOn)debugEl.style.display='block';
+let fpsEma=0,lastDebug=0;
 let last=performance.now();
 function tick(now){
  requestAnimationFrame(tick);
@@ -260,19 +659,39 @@ function tick(now){
  const speed=mode==='fly'?420:26;
  const fx=-Math.sin(yaw), fz=-Math.cos(yaw), rx=Math.cos(yaw), rz=-Math.sin(yaw);
  const mx=(fx*f+rx*s)*speed*dt, mz=(fz*f+rz*s)*speed*dt;
+ if(flyAnim){
+  flyAnim.t=Math.min(1,flyAnim.t+dt/1.4);
+  const k=flyAnim.t*flyAnim.t*(3-2*flyAnim.t);
+  target.x=flyAnim.fromX+(flyAnim.toX-flyAnim.fromX)*k;
+  target.z=flyAnim.fromZ+(flyAnim.toZ-flyAnim.fromZ)*k;
+  dist=flyAnim.fromDist+(flyAnim.toDist-flyAnim.fromDist)*k;
+  if(flyAnim.t>=1)flyAnim=null;
+ }
  if(mode==='fly'){
-  target.x+=mx; target.z+=mz;
+  if(!flyAnim){target.x+=mx; target.z+=mz;}
+  clampBounds(target);
   camera.position.set(
    target.x+Math.sin(yaw)*Math.cos(pitch)*dist,
    Math.sin(pitch)*dist+30,
    target.z+Math.cos(yaw)*Math.cos(pitch)*dist);
   camera.lookAt(target.x,0,target.z);
  }else{
-  walkPos.x+=mx; walkPos.z+=mz;
+  walkPos.x+=mx; walkPos.z+=mz; clampBounds(walkPos);
   camera.position.set(walkPos.x,9,walkPos.z);
   camera.lookAt(walkPos.x+fx*100,9-Math.tan(pitch-0.5)*60,walkPos.z+fz*100);
  }
  renderer.render(scene,camera);
+ if(debugOn){
+  fpsEma=fpsEma?fpsEma*0.92+(1/Math.max(dt,0.001))*0.08:1/Math.max(dt,0.001);
+  if(now-lastDebug>500){lastDebug=now;
+   debugEl.textContent='FPS '+fpsEma.toFixed(0)+
+    '\ndraw calls '+renderer.info.render.calls+
+    '\ntriangles '+renderer.info.render.triangles+
+    '\nlandmark draws '+landmarkDrawCalls+
+    ' / tris ~'+Math.round(landmarkTriangles)+
+    '\nquality '+QUALITY[qi].name+' houses '+
+    Math.min(QUALITY[qi].houses,houseTotal||0);}
+ }
 }
 requestAnimationFrame(tick);
 </script>
