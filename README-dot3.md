@@ -350,3 +350,76 @@ Chưa kiểm chứng được trong môi trường làm việc này:
   nhà vệ sinh, trạm y tế…) chờ dữ liệu kiểm chứng (tên/tọa độ/loại/số
   điện thoại/giờ mở cửa có nguồn), không bịa số điện thoại/giờ. Chia sẻ
   vị trí trực tiếp không làm ở giai đoạn này (riêng tư/máy chủ).
+
+## Cập nhật v8 (01/01/2027): dịch vụ OSM + điều hướng cảm ứng + giờ thật
+
+Theo bổ sung của Quy qua Lotus: “Tiếp nữa là nhà nghỉ quán ăn chứ không
+chỉ là các điểm du lịch”; nghiệm thu live: “Phần điều hướng bản đồ chưa
+đạt, trên điện thoại chỉ xoay và zoom, chưa di chuyển được”; và hướng UI:
+bỏ nút Hoàng hôn, cảnh theo giờ thật, menu cột icon bên trái ẩn/hiện.
+
+### Lớp dịch vụ OSM (`data/services.json` mới)
+
+- Trích xuất OpenStreetMap qua Overpass API (overpass.kumi.systems;
+  máy chủ overpass-api.de quá hạn nên dùng máy chủ dự phòng) ngày
+  01/01/2027, khung lat 17.455–17.505, lon 106.590–106.660, ghi nguồn
+  “OpenStreetMap contributors, ODbL” và ngày lấy trong file.
+- Tổng OSM trong khung: 240 điểm (Lotus kiểm trước đó 243; chênh lệch
+  nhỏ do thời điểm trích/dữ liệu OSM thay đổi: khách sạn 48 so với 46,
+  còn lại khớp). Bản đầu chỉ hiện **147 điểm có tên** sau khử trùng:
+  Lưu trú 52 (khách sạn 35, nhà nghỉ 7, hostel 8, nhà khách 2), Ăn uống
+  39 (nhà hàng 30, bar 7, đồ ăn nhanh 2), Cà phê 22, Mua sắm 13 (chợ 8,
+  siêu thị 5), Tiện ích 21 (ngân hàng 9, xăng 5, bãi xe 3, bệnh viện 3,
+  ATM 1; nhà thuốc/WC không có điểm có tên nên chưa hiện).
+- Chỉ 18/147 điểm có số điện thoại trong OSM, 15 có giờ mở cửa, 6 có
+  website; thẻ chỉ hiện trường có thật, nút Gọi chỉ khi có số, không bịa
+  điện thoại/giờ/giá/đánh giá.
+- Lọc theo nhóm Lưu trú/Ăn uống/Cà phê/Mua sắm/Tiện ích (mặc định bật
+  Lưu trú + Ăn uống), pin nhỏ hơn pin địa danh, màu theo nhóm, mỗi nhóm
+  1 InstancedMesh (tối đa 5 draw call). Tìm kiếm không dấu và Gần tôi
+  gồm cả dịch vụ đang bật nhóm, có nhãn nhóm; thẻ dịch vụ có Chỉ đường
+  (dùng lại OSRM/Google Maps v6), Bay tới đây, Gọi khi có số. Tải
+  `services.json` song song, lỗi không sập cảnh. Khối code
+  `[Dịch vụ OSM]` tách riêng để Lotus ghép đồ họa của Phong.
+
+### Điều hướng cảm ứng (sửa chặn nghiệm thu)
+
+- Chuẩn Google Maps: **một ngón kéo = di chuyển bản đồ**, chụm hai ngón
+  = phóng, xoay hai ngón = xoay hướng, hai ngón kéo ngang kèm di chuyển.
+  Máy tính: kéo chuột trái di chuyển, chuột phải/Shift+kéo xoay, lăn
+  phóng. Đi bộ: kéo nhìn quanh, cần gạt di chuyển. Chạm ngắn mở thẻ
+  địa danh/dịch vụ, kéo xa không mở thẻ. Hướng dẫn và dòng credit đã
+  sửa khớp cử chỉ thật. Khối `[Điều hướng cảm ứng]`.
+
+### Menu cột icon + cảnh theo giờ thật
+
+- Bỏ nút Hoàng hôn. Cảnh theo giờ địa phương của máy: rạng sáng/ngày/
+  chiều tối hoàng hôn/đêm, chuyển mượt, cập nhật mỗi phút. Chiều tối
+  và đêm hiện nút 💡 bật/tắt đèn; hoàn thành vùng chỉ thắp sáng đèn của
+  vùng, không ép hoàng hôn; tượng mẹ Suốt vẫn sáng lặng.
+- Menu cột icon bên trái, nút ☰ ẩn/hiện, không che pin/thẻ/cần gạt.
+  Khối `[Menu/Giờ thật]`.
+
+### Ngân sách và test v8
+
+- Cộng tối đa 5 draw call dịch vụ; tổng tối đa khoảng 49 draw call
+  (v7 ~44 + 5) khi hiện đủ, dưới ngân sách ~60/30.000 tam giác; mức Nhẹ
+  giữ 380 nhà, không thư viện nặng, riêng tư vị trí giữ nguyên.
+- `node tools/validate-landmarks.mjs`: đạt schema v2, đúng 10 cảnh báo
+  nguồn trống. Kiểm tra `services.json`: 147 điểm đều có tên, tọa độ
+  trong khung, 18 số điện thoại đúng định dạng cơ bản.
+- `node --check` module script: đạt.
+- Harness Node (DOM/Three giả lập, Geolocation/fetch giả lập, dữ liệu
+  thật) **28/28 PASS**: kéo một ngón di chuyển đích mà không xoay,
+  chụm phóng, xoay hai ngón đổi hướng, kéo không mở thẻ, chạm mở thẻ;
+  giờ giả lập sáng/trưa = ngày, 18h = hoàng hôn, 21h = đêm, nút đèn chỉ
+  hiện chiều tối và bật/tắt được; menu ẩn/hiện và kéo vẫn di chuyển;
+  dịch vụ nạp 147 điểm có tên, 5 draw call, tìm kiếm thấy điểm lưu trú,
+  lọc nhóm bật/tắt, gần tôi sắp xếp gồm dịch vụ, nút Gọi chỉ khi có số,
+  không gọi OSRM trước khi bấm Chỉ đường, chỉ đường từ thẻ dịch vụ gọi
+  OSRM một lần và vẽ tuyến.
+- Chưa thử cảm ứng/GPS/FPS trên điện thoại thật và chưa chụp ảnh/video
+  trong môi trường này; cần nghiệm thu lại điều hướng trên máy thật sau
+  khi đẩy xem trước. Gói tiếp theo: mạng yếu bằng bộ nhớ đệm; tuyến
+  tham quan chờ Quy chốt; danh sách đã lưu/đỗ xe/nhiều điểm dừng theo
+  lộ trình đã báo Lotus.

@@ -7,7 +7,13 @@
 <style>
  html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#bfe3f2}
  #c{position:fixed;inset:0;touch-action:none}
- .bar{position:fixed;left:10px;right:10px;top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;z-index:5}
+ /* [Menu/Giờ thật] cột icon bên trái, ẩn/hiện được, không che pin/thẻ/cần gạt */
+ .bar{position:fixed;left:10px;top:118px;display:flex;flex-direction:column;gap:8px;align-items:center;z-index:5}
+ .bar button{width:50px;height:50px;padding:0;border-radius:50%;font-size:21px;display:grid;place-items:center}
+ .bar button small{font-size:10px;font-weight:700;line-height:1}
+ .bar.hidden{display:none}
+ #menuToggle{position:fixed;left:10px;top:64px;z-index:6;width:50px;height:50px;padding:0;border-radius:50%;font-size:22px}
+ .title{position:fixed;left:10px;top:10px;z-index:5}
  .title{background:rgba(255,255,255,.92);border-radius:14px;padding:8px 12px;font-weight:700;color:#073b4c;box-shadow:0 2px 10px rgba(0,0,0,.15)}
  .title small{display:block;font-weight:500;color:#3d6b7a}
  button{border:0;border-radius:999px;padding:10px 14px;font-size:15px;background:rgba(255,255,255,.92);color:#073b4c;box-shadow:0 2px 10px rgba(0,0,0,.15);cursor:pointer}
@@ -28,7 +34,7 @@
  #cardClose{position:absolute;top:8px;right:8px;width:34px;height:34px;padding:0;font-size:18px}
  #cardSources{font-size:13px;margin-top:8px}
  #cardSources a{color:#0b7ea4}
- #lightPanel{right:10px;top:118px;width:min(340px,calc(100vw - 52px));display:none;max-height:calc(100vh - 160px);overflow:auto}
+ #lightPanel{right:10px;top:64px;width:min(340px,calc(100vw - 52px));display:none;max-height:calc(100vh - 160px);overflow:auto}
  #lightPanel h2{margin:0 34px 4px 0;font-size:18px}
  #lightPanel .sub{font-size:13px;color:#3d6b7a;margin-bottom:10px}
  .regionHead{display:flex;align-items:center;gap:8px;margin:10px 0 6px;font-weight:700;font-size:14px}
@@ -54,7 +60,7 @@
  #help p{margin:6px 0;line-height:1.5;font-size:14px}
  #helpClose{position:absolute;top:8px;right:8px;width:34px;height:34px;padding:0;font-size:18px}
  /* [Định vị/Chỉ đường] CSS bảng chỉ đường */
- #routePanel{left:10px;top:118px;width:min(340px,calc(100vw - 52px));display:none}
+ #routePanel{left:70px;top:64px;width:min(340px,calc(100vw - 52px));display:none}
  #routePanel h2{margin:0 34px 6px 0;font-size:17px;line-height:1.3}
  #routeInfo{font-size:15px;line-height:1.5;margin:6px 0}
  #routePanel .privacy{font-size:12px;color:#3d6b7a;line-height:1.45;margin:6px 0}
@@ -63,10 +69,10 @@
  #routePanel .row a{border-radius:999px;background:#0b7ea4;color:#fff;text-decoration:none;box-shadow:0 2px 10px rgba(0,0,0,.15)}
  #routeClose{position:absolute;top:8px;right:8px;width:34px;height:34px;padding:0;font-size:18px}
  #cardRouteNote{font-size:12px;color:#3d6b7a;line-height:1.45;margin-top:8px}
- @media (max-width:560px){#routePanel{top:auto;bottom:148px}}
+ @media (max-width:560px){#routePanel{top:auto;bottom:148px;left:10px}}
  /* [/Định vị/Chỉ đường] */
  /* [Du lịch: tìm kiếm/gần tôi/chia sẻ] CSS bảng du lịch */
- #tourPanel{left:10px;top:118px;width:min(340px,calc(100vw - 52px));display:none;max-height:calc(100vh - 170px);overflow:auto}
+ #tourPanel{left:70px;top:64px;width:min(340px,calc(100vw - 52px));display:none;max-height:calc(100vh - 170px);overflow:auto}
  #tourPanel h2{margin:0 34px 8px 0;font-size:17px}
  #tourClose{position:absolute;top:8px;right:8px;width:34px;height:34px;padding:0;font-size:18px}
  #tourTabs{display:flex;gap:8px;margin-bottom:10px}
@@ -79,33 +85,51 @@
  .tourRoute{flex:none;padding:7px 10px;font-size:13px;background:#0b7ea4;color:#fff;box-shadow:none}
  .tourHint{font-size:14px;line-height:1.5;color:#3d6b7a;margin:8px 0}
  .tourHint button{margin-top:8px}
- @media (max-width:560px){#tourPanel{top:auto;bottom:148px}}
+ @media (max-width:560px){#tourPanel{top:auto;bottom:148px;left:10px}}
  /* [/Du lịch: tìm kiếm/gần tôi/chia sẻ] */
  #debug{position:fixed;left:10px;top:118px;z-index:7;background:rgba(0,0,0,.72);color:#b6ffb6;font:12px/1.5 monospace;border-radius:10px;padding:8px 10px;display:none;white-space:pre}
  @media (max-width:560px){#card{bottom:148px}#lightPanel{top:auto;bottom:148px}.credit{display:none}}
+ /* [Dịch vụ OSM] chip lọc nhóm + thẻ dịch vụ */
+ #svcFilters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+ #svcFilters button{padding:7px 10px;font-size:13px;box-shadow:none;background:#eef6f8}
+ #svcFilters button.on{background:#0b7ea4;color:#fff}
+ #svcCard{left:70px;bottom:64px;width:min(340px,calc(100vw - 92px));display:none}
+ #svcCard h2{margin:2px 34px 6px 0;font-size:18px;line-height:1.25}
+ #svcCard p{margin:6px 0;line-height:1.45;font-size:14px}
+ #svcCard .meta{font-size:12px;color:#3d6b7a}
+ #svcCard .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+ #svcCard .row button,#svcCard .row a{padding:9px 13px;font-size:14px}
+ #svcCard .row a{border-radius:999px;background:#2e9e4f;color:#fff;text-decoration:none;box-shadow:0 2px 10px rgba(0,0,0,.15)}
+ #svcClose{position:absolute;top:8px;right:8px;width:34px;height:34px;padding:0;font-size:18px}
+ @media (max-width:560px){#svcCard{left:10px;bottom:148px;width:min(340px,calc(100vw - 52px))}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 </head>
 <body>
 <canvas id="c"></canvas>
 <div id="msg">Đang tải Đồng Hới 3D…</div>
-<div class="bar">
- <div class="title">Đồng Hới 3D <small>Đợt 3 · 10 địa danh + Thắp sáng di sản · tên tạm</small></div>
- <button id="fly" class="on">Bay</button>
- <button id="walk">Đi bộ</button>
- <button id="quality">Chất lượng: Nhẹ</button>
- <button id="lightBtn">Thắp sáng di sản 0/10</button>
- <button id="duskBtn">Hoàng hôn</button>
+<div class="title">Đồng Hới 3D <small>10 địa danh + Thắp sáng di sản · tên tạm</small></div>
+<button id="menuToggle" title="Ẩn/hiện menu" aria-label="Ẩn/hiện menu">☰</button>
+<div class="bar" id="menuBar">
+ <button id="fly" class="on" title="Bay" aria-label="Bay">🕊️</button>
+ <button id="walk" title="Đi bộ" aria-label="Đi bộ">🚶</button>
+ <button id="quality" title="Chất lượng" aria-label="Chất lượng">⚙️<small id="qualityName">Nhẹ</small></button>
+ <button id="lightBtn" title="Thắp sáng di sản" aria-label="Thắp sáng di sản">🏮<small id="lightCount">0/10</small></button>
+ <!-- [Menu/Giờ thật] nút bật/tắt đèn, chỉ hiện chiều tối/đêm -->
+ <button id="lampToggle" title="Bật/tắt đèn" aria-label="Bật/tắt đèn" style="display:none">💡</button>
  <!-- [Định vị/Chỉ đường] nút vị trí của tôi -->
- <button id="locateBtn">◎ Vị trí của tôi</button>
+ <button id="locateBtn" title="Vị trí của tôi" aria-label="Vị trí của tôi">◎</button>
  <!-- [Du lịch: tìm kiếm/gần tôi/chia sẻ] nút tìm kiếm / gần tôi -->
- <button id="searchBtn">🔍 Tìm kiếm</button>
- <button id="nearBtn">📍 Gần tôi</button>
- <button id="resetBtn" title="Về góc nhìn đầu">⌂ Góc nhìn đầu</button>
+ <button id="searchBtn" title="Tìm kiếm" aria-label="Tìm kiếm">🔍</button>
+ <button id="nearBtn" title="Gần tôi" aria-label="Gần tôi">📍</button>
+ <!-- [Dịch vụ OSM] nút lớp dịch vụ nhà nghỉ/quán ăn/tiện ích -->
+ <button id="svcBtn" title="Nhà nghỉ, quán ăn, tiện ích" aria-label="Dịch vụ">🏨</button>
+ <button id="photoBtn" title="Chụp ảnh" aria-label="Chụp ảnh">📷</button>
+ <button id="resetBtn" title="Về góc nhìn đầu" aria-label="Về góc nhìn đầu">⌂</button>
  <button id="helpBtn" title="Hướng dẫn" aria-label="Hướng dẫn">?</button>
  <div class="compass" title="La bàn"><div class="needle" id="needle"><span class="n">Bắc</span><span class="arr"></span><span class="s">Nam</span></div></div>
 </div>
-<div class="credit">Dữ liệu sông/bờ biển/đường/vị trí nhà: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> (ODbL). Bản đồ minh họa; tuyến chỉ đường trong bản đồ là ước tính, dẫn đường thật dùng nút Google Maps. Kéo để xoay, chụm/lăn để phóng, phím WASD/mũi tên hoặc cần gạt để di chuyển.</div>
+<div class="credit">Dữ liệu sông/bờ biển/đường/vị trí nhà: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> (ODbL). Bản đồ minh họa; tuyến chỉ đường trong bản đồ là ước tính, dẫn đường thật dùng nút Google Maps. Kéo một ngón để di chuyển bản đồ, chụm để phóng, xoay hai ngón để xoay hướng; chạm địa danh để mở thẻ.</div>
 <div id="joy"><div id="knob"></div><div id="joyLabel">Cần gạt di chuyển</div></div>
 <div id="card" class="panel" role="dialog" aria-live="polite">
  <button id="cardClose" aria-label="Đóng">×</button>
@@ -155,17 +179,33 @@
   <button id="tourTabNear">Gần tôi</button>
  </div>
  <input id="tourSearch" type="search" placeholder="Nhập tên địa danh…" autocomplete="off">
+ <!-- [Dịch vụ OSM] lọc nhóm dịch vụ -->
+ <div id="svcFilters"></div>
  <div id="tourList"></div>
 </div>
 <!-- [/Du lịch: tìm kiếm/gần tôi/chia sẻ] -->
+<!-- [Dịch vụ OSM] thẻ điểm dịch vụ -->
+<div id="svcCard" class="panel" role="dialog" aria-live="polite">
+ <button id="svcClose" aria-label="Đóng">×</button>
+ <h2 id="svcName"></h2>
+ <p id="svcMeta" class="meta"></p>
+ <p id="svcInfo"></p>
+ <div class="row">
+  <button id="svcRoute">Chỉ đường</button>
+  <a id="svcCall" href="#" style="display:none">📞 Gọi</a>
+  <button id="svcFly">Bay tới đây</button>
+ </div>
+ <div id="svcNote" class="meta"></div>
+</div>
 <div id="help" class="panel" role="dialog" aria-label="Hướng dẫn">
  <button id="helpClose" aria-label="Đóng">×</button>
  <h2>Khám phá Đồng Hới 3D</h2>
- <p>👆 <b>Kéo</b> để xoay, <b>chụm/lăn</b> để phóng to–thu nhỏ.</p>
+ <p>👆 <b>Kéo một ngón</b> để di chuyển bản đồ, <b>chụm hai ngón</b> để phóng to–thu nhỏ, <b>xoay hai ngón</b> để xoay hướng. Trên máy tính: kéo chuột trái di chuyển, kéo chuột phải (hoặc Shift+kéo) xoay, lăn chuột phóng.</p>
  <p>📍 <b>Chạm vào địa danh</b> (pin số) để mở thẻ song ngữ và thắp đèn “Thắp sáng di sản”.</p>
  <p>🕊️ Chế độ <b>Bay</b>: phím WASD/mũi tên để di chuyển. Chế độ <b>Đi bộ</b>: dùng cần gạt hoặc WASD.</p>
  <p>🧭 La bàn chữ <b>B</b> chỉ hướng Bắc; nút <b>⌂ Góc nhìn đầu</b> đưa về cảnh mở đầu.</p>
- <p>🏮 Thắp đủ đèn một vùng, cảnh sẽ chuyển hoàng hôn. Tiến độ lưu trên máy của bạn.</p>
+ <p>🏮 Cảnh theo giờ thật tại máy bạn: sáng/trưa/chiều tối/đêm. Chiều tối và đêm có nút 💡 bật/tắt đèn. Thắp đủ đèn một vùng, các đèn của vùng sáng lên. Tiến độ lưu trên máy của bạn.</p>
+ <p>🏨 Nút nhà nghỉ/quán ăn mở lớp dịch vụ (lưu trú, ăn uống, cà phê, mua sắm, tiện ích) từ dữ liệu OpenStreetMap.</p>
 </div>
 <div id="toast"></div>
 <div id="debug"></div>
@@ -607,6 +647,7 @@ function buildEmbankment(statue){
 // Tượng mẹ Suốt là điểm tưởng niệm: đèn sáng lặng, quầng nhỏ, không hiệu ứng
 // ăn mừng tại điểm này.
 const MEMORIAL_ID='tuong-me-suot';
+let lampsOn=true; // [Menu/Giờ thật] đèn bật mặc định chiều tối/đêm
 let lampHeads=null, lampGlow=null, lampPlaced=[];
 function lampPos(lm){
  if(lm.model&&lm.model.type==='bridge')return{x:lm.x,z:lm.z,baseY:19};
@@ -672,46 +713,100 @@ function updateLamps(){
  lampPlaced.forEach((lm,i)=>{
   const lit=!!litState.lit[lm.id], memorial=lm.id===MEMORIAL_ID;
   // Đầu đèn chưa thắp xám tối + nhỏ hơn; đã thắp vàng ấm + lớn hơn.
-  lampHeads.setColorAt(i,c.setHex(lit?(memorial?0xffe9c4:0xffb03a):0x54666e));
+  lampHeads.setColorAt(i,c.setHex((lit&&lampsOn)?(memorial?0xffe9c4:0xffb03a):0x54666e));
   d.position.set(lm.lampX,lm.lampY,lm.lampZ);
   d.scale.setScalar(lit?1.3:0.75); d.rotation.set(0,0,0); d.updateMatrix();
   lampHeads.setMatrixAt(i,d.matrix);
   // quầng sáng cộng màu: đen = không sáng; tưởng niệm sáng lặng, nhỏ hơn
-  const k=lit?(memorial?0.35:1):0;
+  const k=(lit&&lampsOn)?(memorial?0.35:1):0; // [Menu/Giờ thật] tắt đèn buổi tối
   glowCol.setXYZ(i,k,k*0.72,k*0.32);
  });
  lampHeads.instanceMatrix.needsUpdate=true;
  if(lampHeads.instanceColor)lampHeads.instanceColor.needsUpdate=true;
  glowCol.needsUpdate=true;
 }
-// Hoàng hôn: chuyển sắc cảnh khi hoàn thành một vùng (hoặc bấm nút), đảo
-// ngược được, không khóa người dùng ở cảnh đêm.
+// ===== [Menu/Giờ thật] cảnh theo giờ thật tại máy người dùng =====
+// Không còn nút Hoàng hôn: sáng/trưa = ngày, chiều tối = hoàng hôn,
+// đêm = tối; chuyển mượt theo giờ, cập nhật mỗi phút. Hoàn thành vùng
+// chỉ thắp sáng đèn của vùng, không ép cảnh hoàng hôn. Chiều tối/đêm
+// hiện nút 💡 bật/tắt đèn; tượng mẹ Suốt vẫn sáng lặng.
 const AMBIENCE={
  day:{bg:new THREE.Color(0xbfe3f2),fog:new THREE.Color(0xcfe9f4),
   hemi:1.15,sun:2.0,sunCol:new THREE.Color(0xfff2d8),
   ground:new THREE.Color(0x9ccb7d),sea:new THREE.Color(0x2e9fc4),glow:0.85},
- dusk:{bg:new THREE.Color(0x35406b),fog:new THREE.Color(0x4a4a72),
-  hemi:0.55,sun:0.7,sunCol:new THREE.Color(0xff9a5c),
-  ground:new THREE.Color(0x4a6b4f),sea:new THREE.Color(0x1d5f7a),glow:1}};
-let duskOn=false, ambienceT=0;
-function setDusk(on){
- duskOn=on;
- document.getElementById('duskBtn').classList.toggle('on',on);
+ dusk:{bg:new THREE.Color(0x8a6a8e),fog:new THREE.Color(0x9a7a8a),
+  hemi:0.75,sun:1.0,sunCol:new THREE.Color(0xff9a5c),
+  ground:new THREE.Color(0x6b8a5f),sea:new THREE.Color(0x2a7a9a),glow:1},
+ night:{bg:new THREE.Color(0x141c33),fog:new THREE.Color(0x1d2745),
+  hemi:0.38,sun:0.25,sunCol:new THREE.Color(0xaac4ff),
+  ground:new THREE.Color(0x2e4a38),sea:new THREE.Color(0x123a52),glow:1}};
+// ambienceT: 0=ngày, 0.5=hoàng hôn, 1=đêm. Giờ thập phân địa phương.
+function ambienceTargetForHour(h){
+ if(h<5)return 1;                 // đêm
+ if(h<6.5)return 1-(h-5)/1.5*0.5; // rạng sáng -> hoàng hôn/bình minh
+ if(h<7.5)return 0.5-(h-6.5)*0.5; // bình minh -> ngày
+ if(h<16.5)return 0;              // ngày
+ if(h<18.5)return (h-16.5)/2*0.5;// chiều tối -> hoàng hôn
+ if(h<19.5)return 0.5+(h-18.5)*0.5;// hoàng hôn -> đêm
+ return 1;                        // đêm
+}
+function timeStateName(h){
+ if(h>=5&&h<7.5)return 'dawn';
+ if(h>=7.5&&h<16.5)return 'day';
+ if(h>=16.5&&h<19.5)return 'dusk';
+ return 'night';
+}
+let ambienceT=ambienceTargetForHour(new Date().getHours()+new Date().getMinutes()/60);
+let ambienceGoal=ambienceT, testHour=null;
+function applyLocalTime(hourOverride){
+ const now=new Date();
+ const h=(typeof hourOverride==='number')?hourOverride
+  :now.getHours()+now.getMinutes()/60;
+ ambienceGoal=ambienceTargetForHour(h);
+ const evening=(h>=17||h<5.5);
+ const btn=document.getElementById('lampToggle');
+ if(btn){btn.style.display=evening?'grid':'none';
+  btn.classList.toggle('on',lampsOn&&evening);}
+ return{hour:h,state:timeStateName(h),target:ambienceGoal,evening};
 }
 function stepAmbience(dt){
- const target=duskOn?1:0;
- if(ambienceT===target)return;
- ambienceT=Math.max(0,Math.min(1,ambienceT+(target?dt:-dt)/1.6));
+ if(ambienceT!==ambienceGoal){
+  const step=dt/2.5;
+  ambienceT=ambienceGoal>ambienceT
+   ?Math.min(ambienceGoal,ambienceT+step)
+   :Math.max(ambienceGoal,ambienceT-step);
+ }
  const t=ambienceT, A=AMBIENCE;
- scene.background.copy(A.day.bg).lerp(A.dusk.bg,t);
- scene.fog.color.copy(A.day.fog).lerp(A.dusk.fog,t);
- hemi.intensity=A.day.hemi+(A.dusk.hemi-A.day.hemi)*t;
- sun.intensity=A.day.sun+(A.dusk.sun-A.day.sun)*t;
- sun.color.copy(A.day.sunCol).lerp(A.dusk.sunCol,t);
- ground.material.color.copy(A.day.ground).lerp(A.dusk.ground,t);
- sea.material.color.copy(A.day.sea).lerp(A.dusk.sea,t);
- if(lampGlow)lampGlow.material.opacity=A.day.glow+(A.dusk.glow-A.day.glow)*t;
+ const from=t<0.5?A.day:A.dusk, to=t<0.5?A.dusk:A.night;
+ const k=t<0.5?t*2:(t-0.5)*2;
+ scene.background.copy(from.bg).lerp(to.bg,k);
+ scene.fog.color.copy(from.fog).lerp(to.fog,k);
+ hemi.intensity=from.hemi+(to.hemi-from.hemi)*k;
+ sun.intensity=from.sun+(to.sun-from.sun)*k;
+ sun.color.copy(from.sunCol).lerp(to.sunCol,k);
+ ground.material.color.copy(from.ground).lerp(to.ground,k);
+ sea.material.color.copy(from.sea).lerp(to.sea,k);
+ if(lampGlow)lampGlow.material.opacity=
+  (lampsOn?1:0)*(from.glow+(to.glow-from.glow)*k);
 }
+document.getElementById('lampToggle').onclick=()=>{
+ lampsOn=!lampsOn; updateLamps(); applyLocalTime(testHour);
+ toast(cardLang==='vi'?(lampsOn?'Đã bật đèn.':'Đã tắt đèn.')
+                      :(lampsOn?'Lamps on.':'Lamps off.'));};
+document.getElementById('menuToggle').onclick=()=>{
+ document.getElementById('menuBar').classList.toggle('hidden');};
+applyLocalTime();
+setInterval(()=>{if(testHour===null)applyLocalTime();},60000);
+window.__dh3dTime={targetForHour:ambienceTargetForHour,
+ stateName:timeStateName,
+ applyHour:h=>{testHour=h;const r=applyLocalTime(h);
+  ambienceT=ambienceGoal;stepAmbience(0);return r;},
+ lamps:()=>({lampsOn,
+  toggleVisible:document.getElementById('lampToggle').style.display!=='none'}),
+ toggleLamps:()=>document.getElementById('lampToggle').onclick(),
+ menu:()=>({hidden:document.getElementById('menuBar').classList.contains('hidden')}),
+ toggleMenu:()=>document.getElementById('menuToggle').onclick()};
+// ===== [/Menu/Giờ thật] =====
 function placeLandmarks(data){
  landmarks=Array.isArray(data&&data.landmarks)?data.landmarks:[];
  // Schema v2 có mảng regions; dữ liệu v1 (không regions/region_id/collectible)
@@ -750,8 +845,6 @@ function placeLandmarks(data){
  if(!sceneLabelSprites.length)buildSceneLabels();
  buildLamps();
  renderLights();
- // Di trú 10/10 hoặc vùng đã hoàn thành từ trước: vùng sáng sẵn ở hoàng hôn.
- if(regions.some(r=>regionComplete(r.id)))setDusk(true);
  // [Du lịch: tìm kiếm/gần tôi/chia sẻ] dữ liệu sẵn sàng: vẽ danh sách + mở link điểm hẹn
  if(typeof tourOnLandmarks==='function')tourOnLandmarks();
 }
@@ -766,13 +859,12 @@ const landmarksPromise=fetch('data/landmarks.json')
 
 function renderLights(){
  const vi=cardLang==='vi', total=collectibleTotal(), lit=litCount();
- document.getElementById('lightBtn').textContent=
-  (vi?'Thắp sáng di sản ':'Light up heritage ')+(total?lit+'/'+total:'');
+ document.getElementById('lightCount').textContent=total?lit+'/'+total:'';
+ document.getElementById('lightBtn').title=vi?'Thắp sáng di sản':'Light up heritage';
  document.getElementById('lightTitle').textContent=
   vi?'Thắp sáng di sản':'Light up heritage';
  document.getElementById('lightReset').textContent=
   vi?'Đặt lại toàn bộ':'Reset all';
- document.getElementById('duskBtn').textContent=vi?'Hoàng hôn':'Dusk';
  const box=document.getElementById('lightRegions'); box.textContent='';
  const sortedRegions=regions.length?regions:[{...DEFAULT_REGION}];
  for(const region of sortedRegions){
@@ -790,7 +882,6 @@ function renderLights(){
   reset.onclick=()=>{
    items.forEach(l=>delete litState.lit[l.id]);
    saveLit(); updateLamps(); renderLights();
-   if(!regions.some(r=>regionComplete(r.id)))setDusk(false);
    toast(vi?'Đã đặt lại vùng '+(region.name_vi||region.id)+'.'
            :'Region reset: '+(region.name_en||region.id)+'.');};
   head.append(name,prog,reset); box.appendChild(head);
@@ -864,7 +955,7 @@ function openCard(lm){
    toast(vi?'Đã thắp ngọn đèn tưởng niệm tại '+lm.name_vi+'.'
            :'A quiet memorial lamp is lit at '+(lm.name_en||lm.name_vi)+'.');
   else if(!wasComplete&&regionComplete(rid)){
-   setDusk(true);
+   lampsOn=true; updateLamps(); applyLocalTime(testHour);
    const region=regions.find(r=>r.id===rid);
    toast(vi?'Vùng '+(region?region.name_vi:rid)+' đã sáng lên. Cảm ơn bạn đã thắp sáng di sản!'
            :'The '+(region?(region.name_en||region.name_vi):rid)+' region is fully lit. Thank you!');
@@ -895,9 +986,8 @@ document.getElementById('lightBtn').onclick=()=>{
  lightPanel.style.display=lightPanel.style.display==='block'?'none':'block';
  renderLights();};
 document.getElementById('lightClose').onclick=()=>lightPanel.style.display='none';
-document.getElementById('duskBtn').onclick=()=>setDusk(!duskOn);
 document.getElementById('lightReset').onclick=()=>{
- litState={v:2,lit:{}}; saveLit(); updateLamps(); renderLights(); setDusk(false);
+ litState={v:2,lit:{}}; saveLit(); updateLamps(); renderLights();
  toast(cardLang==='vi'?'Đã đặt lại Thắp sáng di sản.':'Heritage lights reset.');};
 renderLights();
 
@@ -949,7 +1039,8 @@ const NAV_TXT={
 const navT=()=>NAV_TXT[cardLang==='vi'?'vi':'en'];
 function navRefreshLang(){
  const t=navT();
- document.getElementById('locateBtn').textContent=t.locate;
+ document.getElementById('locateBtn').title=t.locate;
+ document.getElementById('locateBtn').setAttribute('aria-label',t.locate);
  document.getElementById('cardRoute').textContent=t.route;
  document.getElementById('cardRouteNote').textContent=t.note;
  document.getElementById('routeWalk').textContent=t.walk;
@@ -1201,8 +1292,8 @@ let tourMarker=null, tourDrawCalls=0; // mốc điểm hẹn: tối đa 1 sprite
 let tourNearTimer=null, tourNearKey='';
 const TOUR_TXT={
  vi:{search:'🔍 Tìm kiếm',near:'📍 Gần tôi',tabSearch:'Tìm kiếm',
-  tabNear:'Gần tôi',titleSearch:'Tìm kiếm địa danh',titleNear:'Điểm gần tôi',
-  placeholder:'Nhập tên địa danh (không dấu cũng được)…',
+  tabNear:'Gần tôi',titleSearch:'Tìm kiếm',titleNear:'Điểm gần tôi',
+  placeholder:'Tìm địa danh, nhà nghỉ, quán ăn… (không dấu cũng được)',
   noResult:'Không thấy địa danh nào khớp. Thử gõ ngắn hơn, ví dụ “me suot”.',
   nearHint:'Bật “Vị trí của tôi” để xem địa danh gần bạn nhất. Vị trí chỉ tính trên máy, không lưu, không gửi đi đâu.',
   enableLoc:'◎ Bật vị trí của tôi',route:'Chỉ đường',share:'Chia sẻ điểm hẹn',
@@ -1211,8 +1302,8 @@ const TOUR_TXT={
   meetAt:'Điểm hẹn: ',meetBad:'Link điểm hẹn không hợp lệ hoặc ngoài khu vực bản đồ.',
   crow:'chim bay'},
  en:{search:'🔍 Search',near:'📍 Near me',tabSearch:'Search',
-  tabNear:'Near me',titleSearch:'Search landmarks',titleNear:'Near me',
-  placeholder:'Type a landmark name (accents optional)…',
+  tabNear:'Near me',titleSearch:'Search',titleNear:'Near me',
+  placeholder:'Search landmarks, hotels, restaurants… (accents optional)',
   noResult:'No matching landmark. Try a shorter word, e.g. “market”.',
   nearHint:'Turn on “My location” to see the landmarks nearest you. Location is computed on-device only, never stored or sent.',
   enableLoc:'◎ Turn on my location',route:'Directions',share:'Share meeting point',
@@ -1228,16 +1319,21 @@ function tourNorm(str){
 }
 function tourSearch(query){
  const q=tourNorm(query);
- const items=[...placedLandmarks].sort((a,b)=>a.order-b.order);
- if(!q)return items;
+ const items=[...placedLandmarks].sort((a,b)=>a.order-b.order)
+  // [Dịch vụ OSM] tìm cả nhà nghỉ/quán ăn/tiện ích, có nhãn nhóm
+  .concat(typeof svcSearchItems==='function'?svcSearchItems():[]);
+ if(!q)return items.slice(0,60);
  return items.filter(lm=>tourNorm(lm.name_vi).includes(q)||
-  tourNorm(lm.name_en).includes(q));
+  tourNorm(lm.name_en).includes(q)||
+  (lm.group&&tourNorm(svcGroupLabel(lm.group)).includes(q))).slice(0,60);
 }
 function tourNearby(){
  if(!navPos)return null;
  return [...placedLandmarks]
+  // [Dịch vụ OSM] gần tôi gồm cả dịch vụ đang bật nhóm
+  .concat(typeof svcSearchItems==='function'?svcSearchItems():[])
   .map(lm=>({lm,distM:navHaversineM(navPos,lm)}))
-  .sort((a,b)=>a.distM-b.distM);
+  .sort((a,b)=>a.distM-b.distM).slice(0,40);
 }
 function tourRow(lm,distM){
  const vi=cardLang==='vi', t=tourT();
@@ -1245,11 +1341,14 @@ function tourRow(lm,distM){
  const main=document.createElement('button');
  main.style.cssText='flex:1;text-align:left;box-shadow:none;background:transparent;padding:0';
  const nm=document.createElement('span'); nm.className='nm';
- nm.textContent=lm.order+'. '+(vi?lm.name_vi:(lm.name_en||lm.name_vi));
+ const isSvc=!!lm.group; // [Dịch vụ OSM]
+ nm.textContent=(isSvc?'':lm.order+'. ')+(vi?lm.name_vi:(lm.name_en||lm.name_vi));
  const sub=document.createElement('small');
- sub.textContent=vi?(lm.name_en||''):(lm.name_vi||'');
+ sub.textContent=isSvc?svcGroupLabel(lm.group)+' · '+svcSubtypeLabel(lm.subtype)
+  :(vi?(lm.name_en||''):(lm.name_vi||''));
  nm.appendChild(sub); main.appendChild(nm);
- main.onclick=()=>{openCard(lm);flyTo(lm);};
+ main.onclick=()=>{if(isSvc){svcOpenCard(lm);svcFlyTo(lm);}
+  else{openCard(lm);flyTo(lm);}};
  row.appendChild(main);
  if(typeof distM==='number'){
   const d=document.createElement('span'); d.className='dist';
@@ -1257,7 +1356,7 @@ function tourRow(lm,distM){
  }
  const route=document.createElement('button');
  route.className='tourRoute'; route.textContent=t.route;
- route.onclick=()=>{openCard(lm);navOpenDirections(lm);};
+ route.onclick=()=>{if(lm.group)svcOpenCard(lm);else openCard(lm);navOpenDirections(lm);};
  row.appendChild(route);
  return row;
 }
@@ -1309,8 +1408,8 @@ function tourOpen(tab){
 }
 function tourRefreshLang(){
  const t=tourT();
- document.getElementById('searchBtn').textContent=t.search;
- document.getElementById('nearBtn').textContent=t.near;
+ document.getElementById('searchBtn').title=t.search;
+ document.getElementById('nearBtn').title=t.near;
  document.getElementById('tourTabSearch').textContent=t.tabSearch;
  document.getElementById('tourTabNear').textContent=t.tabNear;
  document.getElementById('tourSearch').placeholder=t.placeholder;
@@ -1417,6 +1516,136 @@ window.__dh3dTour={norm:tourNorm,search:q=>tourSearch(q).map(l=>l.id),
 // ===== [/Du lịch: tìm kiếm/gần tôi/chia sẻ] =====
 
 
+// ===== [Dịch vụ OSM] nhà nghỉ/quán ăn/tiện ích từ OpenStreetMap =====
+// Dữ liệu data/services.json: điểm CÓ TÊN trích từ OSM (ODbL), ghi nguồn
+// và ngày lấy trong file. Không bịa điện thoại/giờ/giá/đánh giá: thẻ chỉ
+// hiện trường OSM có thật. Pin nhỏ hơn pin địa danh, màu theo nhóm,
+// bật/tắt theo nhóm (mặc định Lưu trú + Ăn uống), mỗi nhóm 1
+// InstancedMesh nên tối đa 5 draw call. Tải song song, lỗi không sập cảnh.
+const SVC_GROUPS={
+ lodging:{vi:'Lưu trú',en:'Stay',color:0x7a4fd0,icon:'🏨'},
+ food:{vi:'Ăn uống',en:'Food',color:0xe06a1f,icon:'🍜'},
+ cafe:{vi:'Cà phê',en:'Café',color:0x8a5a2b,icon:'☕'},
+ shopping:{vi:'Mua sắm',en:'Shopping',color:0x2e9e4f,icon:'🛒'},
+ utility:{vi:'Tiện ích',en:'Utilities',color:0x3d7ea6,icon:'⛽'}};
+const SVC_SUB={
+ hotel:{vi:'Khách sạn',en:'Hotel'},motel:{vi:'Nhà nghỉ',en:'Motel'},
+ guest_house:{vi:'Nhà khách',en:'Guest house'},hostel:{vi:'Hostel',en:'Hostel'},
+ restaurant:{vi:'Nhà hàng/quán ăn',en:'Restaurant'},
+ fast_food:{vi:'Đồ ăn nhanh',en:'Fast food'},bar:{vi:'Bar',en:'Bar'},
+ cafe:{vi:'Cà phê',en:'Café'},marketplace:{vi:'Chợ',en:'Market'},
+ supermarket:{vi:'Siêu thị',en:'Supermarket'},atm:{vi:'ATM',en:'ATM'},
+ bank:{vi:'Ngân hàng',en:'Bank'},fuel:{vi:'Xăng dầu',en:'Fuel'},
+ hospital:{vi:'Bệnh viện',en:'Hospital'},pharmacy:{vi:'Nhà thuốc',en:'Pharmacy'},
+ parking:{vi:'Bãi đỗ xe',en:'Parking'},toilets:{vi:'WC',en:'Toilets'}};
+let services=[], svcMeshes={}, svcDrawCalls=0, svcCurrent=null;
+const svcOn={lodging:true,food:true,cafe:false,shopping:false,utility:false};
+function svcGroupLabel(g){const d=SVC_GROUPS[g];return d?(cardLang==='vi'?d.vi:d.en):g;}
+function svcSubtypeLabel(st){const d=SVC_SUB[st];return d?(cardLang==='vi'?d.vi:d.en):st;}
+function svcSearchItems(){
+ return services.filter(sv=>svcOn[sv.group]);
+}
+function svcBuildPins(){
+ const d=new THREE.Object3D();
+ for(const [group,def] of Object.entries(SVC_GROUPS)){
+  const items=services.filter(sv=>sv.group===group);
+  if(!items.length)continue;
+  const geo=new THREE.SphereGeometry(6,10,8);
+  const mesh=new THREE.InstancedMesh(geo,
+   new THREE.MeshBasicMaterial({color:def.color,depthTest:false,
+    transparent:true,opacity:0.92}),items.length);
+  items.forEach((sv,i)=>{
+   d.position.set(sv.x,20,sv.z); d.scale.set(1,1.5,1);
+   d.rotation.set(0,0,0); d.updateMatrix();
+   mesh.setMatrixAt(i,d.matrix);
+  });
+  mesh.renderOrder=8; mesh.visible=!!svcOn[group];
+  scene.add(mesh); svcMeshes[group]=mesh; svcDrawCalls++;
+ }
+}
+function svcRenderFilters(){
+ const box=document.getElementById('svcFilters'); box.textContent='';
+ for(const [group,def] of Object.entries(SVC_GROUPS)){
+  const n=services.filter(sv=>sv.group===group).length;
+  const b=document.createElement('button');
+  b.textContent=def.icon+' '+(cardLang==='vi'?def.vi:def.en)+(n?' '+n:'');
+  b.classList.toggle('on',!!svcOn[group]);
+  b.onclick=()=>{svcOn[group]=!svcOn[group];
+   if(svcMeshes[group])svcMeshes[group].visible=svcOn[group];
+   svcRenderFilters(); tourRender();};
+  box.appendChild(b);
+ }
+}
+function svcFlyTo(sv){
+ setMode('fly');
+ flyAnim={t:0,fromX:target.x,fromZ:target.z,fromDist:dist,
+  toX:sv.x,toZ:sv.z,toDist:430};
+}
+function svcOpenCard(sv){
+ svcCurrent=sv;
+ const vi=cardLang==='vi';
+ document.getElementById('svcName').textContent=sv.name;
+ const meta=[svcGroupLabel(sv.group)+' · '+svcSubtypeLabel(sv.subtype)];
+ if(navPos)meta.push(navFmtDist(navHaversineM(navPos,sv))+' '+(vi?'chim bay':'straight-line'));
+ document.getElementById('svcMeta').textContent=meta.join(' · ');
+ const info=[];
+ if(sv.opening_hours)info.push((vi?'Giờ mở cửa (OSM): ':'Hours (OSM): ')+sv.opening_hours);
+ if(sv.website)info.push(sv.website);
+ document.getElementById('svcInfo').textContent=info.join('\n');
+ const call=document.getElementById('svcCall');
+ if(sv.phone){call.style.display='inline-block';
+  call.href='tel:'+sv.phone.replace(/[^+0-9]/g,'');
+  call.textContent='📞 '+(vi?'Gọi ':'Call ')+sv.phone;}
+ else call.style.display='none';
+ document.getElementById('svcRoute').textContent=vi?'Chỉ đường':'Directions';
+ document.getElementById('svcFly').textContent=vi?'Bay tới đây':'Fly here';
+ document.getElementById('svcNote').textContent=vi
+  ?'Dữ liệu © OpenStreetMap contributors (ODbL). Bấm “Chỉ đường” sẽ gửi tọa độ của bạn tới OSRM.'
+  :'Data © OpenStreetMap contributors (ODbL). Tapping “Directions” sends your coordinates to OSRM.';
+ document.getElementById('svcCard').style.display='block';
+}
+function svcPick(cx,cy){
+ const v=new THREE.Vector3(); let best=null,bestD=1e9;
+ for(const sv of services){
+  if(!svcOn[sv.group])continue;
+  v.set(sv.x,20,sv.z).project(camera);
+  if(v.z>1)continue;
+  const sx=(v.x*0.5+0.5)*innerWidth, sy=(-v.y*0.5+0.5)*innerHeight;
+  const d=Math.hypot(sx-cx,sy-cy);
+  if(d<bestD){bestD=d;best=sv;}
+ }
+ return best?{svc:best,d:bestD}:null;
+}
+document.getElementById('svcClose').onclick=()=>
+ document.getElementById('svcCard').style.display='none';
+document.getElementById('svcRoute').onclick=()=>{
+ if(svcCurrent)navOpenDirections(svcCurrent);};
+document.getElementById('svcFly').onclick=()=>{
+ if(svcCurrent)svcFlyTo(svcCurrent);};
+document.getElementById('svcBtn').onclick=()=>tourOpen('near');
+const servicesPromise=fetch('data/services.json')
+ .then(r=>{if(!r.ok)throw new Error('services '+r.status);return r.json();})
+ .then(data=>{
+  services=(Array.isArray(data&&data.services)?data.services:[])
+   .filter(sv=>sv&&sv.name&&typeof sv.lat==='number'&&typeof sv.lon==='number')
+   .map(sv=>{const [x,z]=latLonToXZ(sv.lat,sv.lon);
+    return{...sv,name_vi:sv.name,name_en:sv.name,x,z};});
+  svcBuildPins(); svcRenderFilters(); tourRender();
+ })
+ .catch(err=>{console.warn('Không tải được dữ liệu dịch vụ; bản đồ vẫn chạy.',err);});
+window.__dh3dSvc={list:()=>services.map(sv=>({id:sv.id,name:sv.name,
+  group:sv.group,subtype:sv.subtype,phone:sv.phone||null})),
+ toggle:g=>{svcOn[g]=!svcOn[g];
+  if(svcMeshes[g])svcMeshes[g].visible=svcOn[g];
+  svcRenderFilters();tourRender();return svcOn[g];},
+ openCard:svcOpenCard,pick:svcPick,get:id=>services.find(sv=>sv.id===id),
+ state:()=>({count:services.length,on:{...svcOn},
+  drawCalls:svcDrawCalls,
+  cardVisible:document.getElementById('svcCard').style.display==='block',
+  callVisible:document.getElementById('svcCall').style.display!=='none'})};
+// ===== [/Dịch vụ OSM] =====
+
+
 async function loadGeo(){
  const r=await fetch('data/geo-core.json'); if(!r.ok) throw new Error('geo');
  const geo=await r.json(); geoData=geo;
@@ -1513,29 +1742,72 @@ function applyHouseCount(){
 }
 loadGeo().catch(()=>{window.__dh3dReady=true;document.getElementById('msg').textContent='Không tải được dữ liệu bản đồ (geo). Kiểm tra mạng rồi tải lại trang.';});
 
-// Điều khiển: bay/đi bộ, kéo xoay, chụm phóng, WASD + cần gạt cảm ứng
+// ===== [Điều hướng cảm ứng] chuẩn Google Maps =====
+// Một ngón kéo = di chuyển bản đồ (pan), chụm hai ngón = phóng,
+// xoay hai ngón (twist) = xoay hướng, hai ngón kéo dọc = nghiêng góc.
+// Máy tính: kéo chuột trái = di chuyển, kéo chuột phải/Shift+kéo = xoay,
+// lăn chuột = phóng. Chế độ Đi bộ: kéo = nhìn quanh (cần gạt di chuyển).
+// Chạm ngắn vẫn mở thẻ địa danh/dịch vụ; kéo xa không mở thẻ.
 let mode='fly', yaw=2.65, pitch=0.52, dist=1500;
 const target=new THREE.Vector3(350,0,500);
 const walkPos=new THREE.Vector3(80,0,650);
 const keys={}; let joyVec={x:0,y:0};
 addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);
 addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
-const pointers=new Map(); let lastPinch=0;
-canvas.addEventListener('pointerdown',e=>{canvas.setPointerCapture(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});});
-canvas.addEventListener('pointermove',e=>{
- if(!pointers.has(e.pointerId))return;
- const p=pointers.get(e.pointerId), dx=e.clientX-p.x, dy=e.clientY-p.y;
- pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
- if(pointers.size===1){yaw-=dx*0.005;pitch=Math.max(0.06,Math.min(1.35,pitch+dy*0.004));}
- else if(pointers.size===2){
-  const a=[...pointers.values()], d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);
-  if(lastPinch) dist=Math.max(120,Math.min(4200,dist*lastPinch/d));
-  lastPinch=d;
+const pointers=new Map();
+let pinchD=0, pinchAng=0, pinchMid=null;
+function panBy(dx,dy){
+ // Mét trên mỗi pixel màn hình tại mặt đất quanh điểm đích.
+ const mpp=2*dist*Math.tan(camera.fov*Math.PI/360)/Math.max(1,innerHeight);
+ const fx=-Math.sin(yaw), fz=-Math.cos(yaw);
+ const rx=Math.cos(yaw), rz=-Math.sin(yaw);
+ const dyGround=dy/Math.max(0.35,Math.sin(pitch));
+ target.x+=(-rx*dx+fx*dyGround)*mpp;
+ target.z+=(-rz*dx+fz*dyGround)*mpp;
+ flyAnim=null; clampBounds(target);
+}
+canvas.addEventListener('contextmenu',e=>e.preventDefault());
+canvas.addEventListener('pointerdown',e=>{
+ canvas.setPointerCapture(e.pointerId);
+ pointers.set(e.pointerId,{x:e.clientX,y:e.clientY,
+  button:e.button,shift:!!e.shiftKey,type:e.pointerType});
+ if(pointers.size===2){
+  const a=[...pointers.values()];
+  pinchD=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);
+  pinchAng=Math.atan2(a[1].y-a[0].y,a[1].x-a[0].x);
+  pinchMid={x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2};
  }
 });
-const endPointer=e=>{pointers.delete(e.pointerId);lastPinch=0;};
-canvas.addEventListener('pointerup',endPointer); canvas.addEventListener('pointercancel',endPointer);
-// Chọn địa danh: chạm ngắn, ít dịch chuyển; điểm gần nhất trong ~44px màn hình.
+canvas.addEventListener('pointermove',e=>{
+ if(!pointers.has(e.pointerId))return;
+ const prev=pointers.get(e.pointerId);
+ const dx=e.clientX-prev.x, dy=e.clientY-prev.y;
+ pointers.set(e.pointerId,{...prev,x:e.clientX,y:e.clientY});
+ if(pointers.size===1){
+  const rotate=mode==='walk'||prev.button===2||prev.shift;
+  if(rotate){
+   yaw-=dx*0.005;
+   pitch=Math.max(0.06,Math.min(1.35,pitch+dy*0.004));
+  }else panBy(dx,dy);
+ }else if(pointers.size===2){
+  const a=[...pointers.values()];
+  const d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);
+  const ang=Math.atan2(a[1].y-a[0].y,a[1].x-a[0].x);
+  const mid={x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2};
+  if(pinchD&&d)dist=Math.max(120,Math.min(4200,dist*pinchD/d));
+  let dAng=ang-pinchAng;
+  if(dAng>Math.PI)dAng-=2*Math.PI;
+  if(dAng<-Math.PI)dAng+=2*Math.PI;
+  yaw+=dAng; // xoay hai ngón = xoay hướng bản đồ
+  if(pinchMid&&mode==='fly')panBy(mid.x-pinchMid.x,0);
+  pinchD=d; pinchAng=ang; pinchMid=mid;
+ }
+});
+const endPointer=e=>{pointers.delete(e.pointerId);
+ if(pointers.size<2){pinchD=0;pinchMid=null;}};
+canvas.addEventListener('pointerup',endPointer);
+canvas.addEventListener('pointercancel',endPointer);
+// Chọn địa danh/dịch vụ: chạm ngắn, ít dịch chuyển; điểm gần nhất ~44px.
 let tapStart=null;
 canvas.addEventListener('pointerdown',e=>{
  tapStart=pointers.size===1?{x:e.clientX,y:e.clientY,t:performance.now()}:null;});
@@ -1543,7 +1815,7 @@ canvas.addEventListener('pointerup',e=>{
  if(!tapStart)return;
  const moved=Math.hypot(e.clientX-tapStart.x,e.clientY-tapStart.y);
  const held=performance.now()-tapStart.t; tapStart=null;
- if(moved>8||held>600||!placedLandmarks.length)return;
+ if(moved>8||held>600)return;
  const v=new THREE.Vector3(); let best=null,bestD=44;
  for(const lm of placedLandmarks){
   v.set(lm.x,lm.labelY,lm.z).project(camera);
@@ -1552,9 +1824,20 @@ canvas.addEventListener('pointerup',e=>{
   const d=Math.hypot(sx-e.clientX,sy-e.clientY);
   if(d<bestD){bestD=d;best=lm;}
  }
+ // [Dịch vụ OSM] pin dịch vụ nhỏ hơn, chỉ chọn khi gần hơn địa danh
+ let bestSvc=null,bestSvcD=Math.min(bestD,36);
+ if(typeof svcPick==='function'){
+  const hit=svcPick(e.clientX,e.clientY);
+  if(hit&&hit.d<bestSvcD){bestSvc=hit.svc;bestSvcD=hit.d;}
+ }
+ if(bestSvc&&bestSvcD<bestD){svcOpenCard(bestSvc);return;}
  if(best)openCard(best);
 });
 canvas.addEventListener('wheel',e=>{e.preventDefault();dist=Math.max(120,Math.min(4200,dist*(e.deltaY>0?1.12:0.89)));},{passive:false});
+window.__dh3dView={state:()=>({mode,yaw,pitch,dist,
+  targetX:target.x,targetZ:target.z}),
+ panBy};
+// ===== [/Điều hướng cảm ứng] =====
 
 const joy=document.getElementById('joy'), knob=document.getElementById('knob');
 let joyId=null;
@@ -1578,6 +1861,35 @@ flyBtn.onclick=()=>setMode('fly'); walkBtn.onclick=()=>setMode('walk');
 setMode('fly');
 // Về góc nhìn đầu: đúng khung mở đầu (target/yaw/pitch/dist ban đầu).
 const HOME_VIEW={x:350,z:500,yaw:2.65,pitch:0.52,dist:1500};
+// [Đồ họa v8 phía Phong] Chụp ảnh trong bản đồ: vẽ lại khung hiện tại rồi
+// xuất PNG chú thích nhỏ; chỉ canvas 3D nên thẻ/nút không che ảnh.
+document.getElementById('photoBtn').onclick=()=>{
+ updateLabels(); renderer.render(scene,camera);
+ const out=document.createElement('canvas');
+ out.width=canvas.width; out.height=canvas.height;
+ const ctx=out.getContext('2d'); ctx.drawImage(canvas,0,0);
+ const label='Đồng Hới 3D · Thắp sáng di sản · '+litCount()+'/'+collectibleTotal();
+ const fs=Math.max(18,Math.round(out.width*0.022));
+ ctx.font='700 '+fs+'px system-ui,sans-serif';
+ const w=ctx.measureText(label).width+fs*1.4, h=fs*1.9;
+ ctx.fillStyle='rgba(7,59,76,.78)';
+ ctx.beginPath();
+ if(ctx.roundRect)ctx.roundRect(fs*0.7,out.height-h-fs*0.7,w,h,fs*0.55);
+ else ctx.rect(fs*0.7,out.height-h-fs*0.7,w,h);
+ ctx.fill();
+ ctx.fillStyle='#fff'; ctx.textBaseline='middle';
+ ctx.fillText(label,fs*1.4,out.height-h/2-fs*0.7);
+ out.toBlob(blob=>{
+  if(!blob){toast(cardLang==='vi'?'Chưa chụp được ảnh.':'Photo failed.');return;}
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  const hr=new Date().getHours();
+  a.download='dong-hoi-3d-'+(hr>=19||hr<5?'night':hr>=17?'dusk':'day')+'.png';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  toast(cardLang==='vi'?'Đã chụp ảnh Đồng Hới 3D.':'Dong Hoi 3D photo saved.');
+ },'image/png');
+};
 document.getElementById('resetBtn').onclick=()=>{
  setMode('fly'); flyAnim=null;
  target.set(HOME_VIEW.x,0,HOME_VIEW.z);
@@ -1595,7 +1907,8 @@ try{if(!localStorage.getItem(HELP_KEY))showHelp();}catch(e){showHelp();}
 function applyQuality(){
  const q=QUALITY[qi];
  renderer.setPixelRatio(Math.min(devicePixelRatio||1,q.dpr));
- qBtn.textContent='Chất lượng: '+q.name;
+ document.getElementById('qualityName').textContent=q.name;
+ qBtn.title='Chất lượng: '+q.name;
  makeTrees(q.trees); applyHouseCount(); resize();
 }
 qBtn.onclick=()=>{qi=(qi+1)%3;applyQuality();};
@@ -1658,7 +1971,7 @@ function tick(now){
     ' / tris ~'+Math.round(landmarkTriangles)+
     '\nnav draws '+navDrawCalls+
     // [Du lịch: tìm kiếm/gần tôi/chia sẻ] mốc điểm hẹn tối đa 1 draw call
-    '\ntour draws '+tourDrawCalls+
+    '\ntour draws '+tourDrawCalls+'\nsvc draws '+svcDrawCalls+
     '\nquality '+QUALITY[qi].name+' houses '+
     Math.min(QUALITY[qi].houses,houseTotal||0);}
  }

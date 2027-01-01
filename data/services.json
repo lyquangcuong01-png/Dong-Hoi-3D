@@ -1,0 +1,1263 @@
+{
+  "project": "dong-hoi-3d",
+  "schema_version": 1,
+  "source": "OpenStreetMap contributors, ODbL. Service points extracted via Overpass API (overpass.kumi.systems) 2027-01-01, bbox lat 17.455-17.505, lon 106.590-106.660. Named points only in this file.",
+  "extracted": "2027-01-01",
+  "bbox": {
+    "lat_min": 17.455,
+    "lat_max": 17.505,
+    "lon_min": 106.59,
+    "lon_max": 106.66
+  },
+  "counts_total_osm": {
+    "atm": 17,
+    "bank": 9,
+    "bar": 9,
+    "cafe": 31,
+    "fast_food": 2,
+    "fuel": 10,
+    "guest_house": 4,
+    "hospital": 3,
+    "hostel": 11,
+    "hotel": 48,
+    "marketplace": 9,
+    "motel": 7,
+    "parking": 23,
+    "pharmacy": 2,
+    "restaurant": 48,
+    "supermarket": 6,
+    "toilets": 1
+  },
+  "counts_unnamed_excluded": {
+    "atm": 16,
+    "bar": 2,
+    "cafe": 9,
+    "fuel": 5,
+    "guest_house": 2,
+    "hostel": 3,
+    "hotel": 13,
+    "marketplace": 1,
+    "parking": 20,
+    "pharmacy": 2,
+    "restaurant": 18,
+    "supermarket": 1,
+    "toilets": 1
+  },
+  "services": [
+    {
+      "id": "osm-node-5143189121",
+      "name": "Anh Kiệt",
+      "group": "lodging",
+      "subtype": "motel",
+      "lat": 17.460673,
+      "lon": 106.624439
+    },
+    {
+      "id": "osm-node-12330660412",
+      "name": "Anh Linh 2 Hotel",
+      "group": "lodging",
+      "subtype": "hotel",
+      "lat": 17.481695,
+      "lon": 106.625122
+    },
+    {
+      "id": "osm-node-5143188722",
+      "name": "Anh Sáng",
+      "group": "lodging",
+      "subtype": "motel",
+      "lat": 17.460613,
+      "lon": 106.624323
+    },
+    {
+      "id": "osm-node-13243337301",
+      "name": "Balanha",
+      "group": "lodging",
+      "subtype": "motel",
+      "lat": 17.477308,
+      "lon": 106.631097
+    },
+    {
+      "id": "osm-relation-12026414",
+      "name": "Bao Ninh Beach Resort",
+      "group": "lodging",
+      "subtype": "hotel",
+      "lat": 17.460887,
+      "lon": 106.644634
+    },
+    {
+      "id": "osm-node-4524167090",
+      "name": "Beachside Backpackers Hostel Restaurant Bar",
+      "group": "lodging",
+      "subtype": "hostel",
+      "lat": 17.501164,
+      "lon": 106.620846,
+      "phone": "+84685334345",
+      "opening_hours": "Mo-Su 07:30-23:00",
+      "website": "http://www.facebook.com/BeachSideBackpackers"
+    },
+    {
+      "id": "osm-node-11353487610",
+      "name": "Cagina Boutique Hostel",
+      "group": "lodging",
+      "subtype": "hostel",
+      "lat": 17.484963,
+      "lon": 106.624939
+    },
+    {
+      "id": "osm-node-12333470743",
+      "name": "Clover Home Hotel",
+      "group": "lodging",
+      "subtype": "hotel",
+      "lat": 17.474701,
+      "lon": 106.622921
+    },
+    {
+      "id": "osm-way-1050169470",
+      "name": "Duy Tân Hotel & Resort Quảng Trị",
+      "group": "lodging",
+      "subtype": "hotel",
+      "lat": 17.462246,
+      "lon": 106.643739
+    },
+    {
+      "id": "osm-way-1050169473",
+      "name": "Fusion Resort Quang Tri",
+      "group": "lodging",
+      "subtype": "hotel",
+      "lat": 17.460004,
+      "lon": 106.646041
+    },
+    {
+      "id": "osm-node-4231401589",
+      "name": "Geminai Hotel & Cafe",
+      "group": "lodging",
+      "subtype": "hotel",
+      "lat": 17.476934,
+      "lon": 106.623537
+    },
+    {
+      "id": "osm-way-1050169468",
+      "name": "Gold Coast Hotel Resort & Spa",
+      "group": "lodging",
+      "subtype": "hotel",
+      "lat": 17.466897,
+      "lon": 106.641186
+    },
+    {
+      "id": "osm-node-5609708625",
+      "name": "HIGH DREAM Hostel",
+      "group": "lodging",
+      "subtype": "hostel",
+      "lat": 17.473256,
+      "lon": 106.622055,
+      "phone": "+84 123 757 4666"
+    },
+    {
+      "id": "osm-node-5143171822",
+      "name": "Hoa Phượng",
+      "group": "lodging",
+      "subtype": "motel",
+      "lat": 17.460569,
+      "lon": 106.624308
+    },
+    {
+      "id": "osm-node-6218384353",
+      "name": "Hoang Dat Hotel",
+      "group": "lodging",
+      "subtype": "hotel",
+      "lat": 17.497056,
+      "lon": 106.592547,
+      "phone": "+84986345298"
+    },
+    {
+      "id": "osm-node-1012806791",
+      "name": "Ke Bang Hotel",
+      "group": "lodging",
+      "subtype": "hotel",
+      "lat": 17.476314,
+      "lon": 106.623347
+    },
+    {
+      "id": "osm-way-1050169472",
+      "name": "Khu nghỉ mát bãi biển Bảo Ninh",
+      "group": "lodging",
+      "subtype": "hotel",
+      "lat": 17.461229,
+      "lon": 106.645147
+    },
+    {
+      "id": "osm-node-5249914222",
+      "name": "Khách Sạn Hoàng Linh",
+      "group": "lodging",
+      "subtype": "hotel",
+      "lat": 17.459134,
+      "lon": 106.625133
+    },
+    {
+      "id": "osm-node-6346469060",
+      "name": "Khách sạn Royal",
+      "group": "lodging",
+      "subtype": "hotel",
+      "lat": 17.464793,
+      "lon": 106.619787
+    },
+    {
+      "id": "osm-way-941172728",
+      "name": "Khách sạn Tân Bình",
+      "group": "lodging",
+      "subtype": "hotel",
+      "lat": 17.463314,
+      "lon": 106.622934
+    },
+    {
+      "id": "osm-node-4472266298",
+      "name": "Ký túc xá Giảng viên Đại học Quảng Bình",
+      "group": "lodging",
+      "subtype": "hostel",
+      "lat": 17.482777,
+      "lon": 106.604635
+    },
+    {
+      "id": "osm-node-11549988569",
+      "name": "LeNa Homestay Villa",
+      "group": "lodging",
+      "subtype": "hotel",
+      "lat": 17.477378,
+      "lon": 106.621873,
+      "phone": "+84916682595",
+      "website": "https://www.booking.com/hotel/vn/lena-homestay-and-villa.de.html"
+    },
+    {
+      "id": "osm-node-1011330288",
+      "name": "Long Bình",
+      "group": "lodging",
+      "subtype": "hotel",
+      "lat": 17.479507,
+      "lon": 106.620342
+    },
+    {
+      "id": "osm-node-12330977717",
+      "name": "Luxe  Hotel",
+      "group": "lodging",
+      "subtype": "hotel",
+      "lat": 17.481609,
+      "lon": 106.625071
+    },
+    {
+      "id": "osm-node-1013980914",
+      "name": "Lương Thực",
+      "group": "lodging",
+      "subtype": "hotel",
+      "lat": 17.473141,
+      "lon": 106.621779
+    },
+    {
+      "id": "osm-node-5143181022",
+      "name": "Lộc Phát",
+      "group": "lodging",
+      "subtype": "hotel",
+      "lat": 17.460254,
+      "lon": 106.624727
+    },
+    {
+      "id": "osm-node-4614155090",
+      "name": "Mai Hồng",
+      "group": "lodging",
+      "subtype": "hostel",
+      "lat": 17.488203,
+      "lon": 106.627133,
+      "phone": "0982824219",
+      "opening_hours": "24/7"
+    },
+    {
+      "id": "osm-node-2785299581",
+      "name": "Mau Hong",
+      "group": "lodging",
+      "subtype": "guest_house",
+      "lat": 17.479864,
+      "lon": 106.624892,
+      "phone": "+84 52 382 1804"
+    },
+    {
+      "id": "osm-node-11353487631",
+      "name": "Meliã Vinpearl Hotel Quảng Bình",
+      "group": "lodging",
+      "subtype": "hotel",
+      "lat": 17.465634,
+      "lon": 106.626497
+    },
+    {
+      "id": "osm-node-13722512110",
+      "name": "Misa Hotel Quảng Bình",
+      "group": "lodging",
+      "subtype": "hotel",
+      "lat": 17.459508,
+      "lon": 106.624431,
+      "phone": "091 295 27 77"
+    },
+    {
+      "id": "osm-node-4265463791",
+      "name": "Moa binh",
+      "group": "lodging",
+      "subtype": "hotel",
+      "lat": 17.475931,
+      "lon": 106.620846
+    },
+    {
+      "id": "osm-node-6447209434",
+      "name": "Mường Thanh Holiday Quảng Trị",
+      "group": "lodging",
+      "subtype": "hotel",
+      "lat": 17.486359,
+      "lon": 106.626811,
+      "phone": "+84 2323 811 666",
+      "website": "https://holidayquangbinh.muongthanh.com/"
+    },
+    {
+      "id": "osm-node-3525363454",
+      "name": "Nam Long Plus Hotel",
+      "group": "lodging",
+      "subtype": "hotel",
+      "lat": 17.478438,
+      "lon": 106.623117
+    },
+    {
+      "id": "osm-way-1051314823",
+      "name": "Nhà hàng Amor Palace",
+      "group": "lodging",
+      "subtype": "hotel",
+      "lat": 17.477195,
+      "lon": 106.604313
+    },
+    {
+      "id": "osm-way-1050169467",
+      "name": "Nhà nghỉ dưỡng Hải Đăng",
+      "group": "lodging",
+      "subtype": "hotel",
+      "lat": 17.46785,
+      "lon": 106.640576
+    },
+    {
+      "id": "osm-node-1013979418",
+      "name": "Năm Long Hotel",
+      "group": "lodging",
+      "subtype": "hotel",
+      "lat": 17.476375,
+      "lon": 106.623191
+    },
+    {
+      "id": "osm-node-11353535517",
+      "name": "Peace House",
+      "group": "lodging",
+      "subtype": "hostel",
+      "lat": 17.484431,
+      "lon": 106.625195
+    },
+    {
+      "id": "osm-node-5349083326",
+      "name": "Phuong Nam Hotel",
+      "group": "lodging",
+      "subtype": "hotel",
+      "lat": 17.459986,
+      "lon": 106.625321
+    },
+    {
+      "id": "osm-node-2733843868",
+      "name": "Quang Ly",
+      "group": "lodging",
+      "subtype": "guest_house",
+      "lat": 17.468581,
+      "lon": 106.598948
+    },
+    {
+      "id": "osm-way-943894619",
+      "name": "Radisson Hotel Quảng Trị",
+      "group": "lodging",
+      "subtype": "hotel",
+      "lat": 17.466019,
+      "lon": 106.626047
+    },
+    {
+      "id": "osm-node-12330964073",
+      "name": "Riverside Hotel",
+      "group": "lodging",
+      "subtype": "hotel",
+      "lat": 17.479734,
+      "lon": 106.624832
+    },
+    {
+      "id": "osm-node-11144002405",
+      "name": "Riverview Homestay",
+      "group": "lodging",
+      "subtype": "hostel",
+      "lat": 17.483953,
+      "lon": 106.625901,
+      "phone": "+84 326 716 342"
+    },
+    {
+      "id": "osm-node-3499873551",
+      "name": "Sai Gon",
+      "group": "lodging",
+      "subtype": "hotel",
+      "lat": 17.467295,
+      "lon": 106.625347
+    },
+    {
+      "id": "osm-node-12347213101",
+      "name": "SAMI Coffee Hotel",
+      "group": "lodging",
+      "subtype": "hotel",
+      "lat": 17.478093,
+      "lon": 106.621885
+    },
+    {
+      "id": "osm-node-697280309",
+      "name": "Sun Spa Resort",
+      "group": "lodging",
+      "subtype": "hotel",
+      "lat": 17.479747,
+      "lon": 106.633681
+    },
+    {
+      "id": "osm-node-5306575722",
+      "name": "Thai an Hostel",
+      "group": "lodging",
+      "subtype": "hostel",
+      "lat": 17.483351,
+      "lon": 106.599591
+    },
+    {
+      "id": "osm-node-5143188721",
+      "name": "Thanh Tâm",
+      "group": "lodging",
+      "subtype": "motel",
+      "lat": 17.460662,
+      "lon": 106.624334
+    },
+    {
+      "id": "osm-node-5349101524",
+      "name": "Thien Long Hotel",
+      "group": "lodging",
+      "subtype": "hotel",
+      "lat": 17.460466,
+      "lon": 106.62515
+    },
+    {
+      "id": "osm-node-4464427792",
+      "name": "TIKI HOSTEL&PUB",
+      "group": "lodging",
+      "subtype": "motel",
+      "lat": 17.503745,
+      "lon": 106.619112,
+      "phone": "0523533833",
+      "opening_hours": "Mo-Su 07:00-23:00"
+    },
+    {
+      "id": "osm-node-13430494105",
+      "name": "Toan Cau Hotel",
+      "group": "lodging",
+      "subtype": "hotel",
+      "lat": 17.457376,
+      "lon": 106.644816
+    },
+    {
+      "id": "osm-node-5349077926",
+      "name": "Victor Hotel",
+      "group": "lodging",
+      "subtype": "hotel",
+      "lat": 17.461975,
+      "lon": 106.624318
+    },
+    {
+      "id": "osm-node-5702787123",
+      "name": "Ước Mơ",
+      "group": "lodging",
+      "subtype": "motel",
+      "lat": 17.47347,
+      "lon": 106.621994,
+      "phone": "01237574666",
+      "opening_hours": "24/7",
+      "website": "https://m.facebook.com/HIGH-DREAM-Hostel-2094511494097453/"
+    },
+    {
+      "id": "osm-node-13430494106",
+      "name": "3 Rau",
+      "group": "food",
+      "subtype": "restaurant",
+      "lat": 17.457684,
+      "lon": 106.644859
+    },
+    {
+      "id": "osm-node-4348061090",
+      "name": "7th heaven",
+      "group": "food",
+      "subtype": "restaurant",
+      "lat": 17.475947,
+      "lon": 106.621974,
+      "opening_hours": "Mo-Su 10:00-21:00"
+    },
+    {
+      "id": "osm-node-6669331488",
+      "name": "ABC Cafe",
+      "group": "food",
+      "subtype": "bar",
+      "lat": 17.474739,
+      "lon": 106.622973
+    },
+    {
+      "id": "osm-node-6669331489",
+      "name": "ABC Cafe",
+      "group": "food",
+      "subtype": "bar",
+      "lat": 17.474915,
+      "lon": 106.623044
+    },
+    {
+      "id": "osm-node-5349101521",
+      "name": "Athena Bistro and Café",
+      "group": "food",
+      "subtype": "restaurant",
+      "lat": 17.463074,
+      "lon": 106.623724
+    },
+    {
+      "id": "osm-node-5358733222",
+      "name": "Boomerang",
+      "group": "food",
+      "subtype": "bar",
+      "lat": 17.464523,
+      "lon": 106.605522
+    },
+    {
+      "id": "osm-node-5358365522",
+      "name": "Bà Ván Quán",
+      "group": "food",
+      "subtype": "restaurant",
+      "lat": 17.467965,
+      "lon": 106.59787
+    },
+    {
+      "id": "osm-node-6201347785",
+      "name": "bánh bèo cô Dung",
+      "group": "food",
+      "subtype": "restaurant",
+      "lat": 17.484726,
+      "lon": 106.624697,
+      "opening_hours": "Mo-Su 05:00-08:00"
+    },
+    {
+      "id": "osm-node-11553757569",
+      "name": "Bánh Xèo 18 QB",
+      "group": "food",
+      "subtype": "restaurant",
+      "lat": 17.480493,
+      "lon": 106.620609,
+      "phone": "+84982254559"
+    },
+    {
+      "id": "osm-node-5513304521",
+      "name": "bún phở Sáu Huệ",
+      "group": "food",
+      "subtype": "restaurant",
+      "lat": 17.480415,
+      "lon": 106.620748,
+      "phone": "01266775666",
+      "opening_hours": "24/7"
+    },
+    {
+      "id": "osm-node-11358099250",
+      "name": "Cheese",
+      "group": "food",
+      "subtype": "restaurant",
+      "lat": 17.475991,
+      "lon": 106.621341
+    },
+    {
+      "id": "osm-node-6445165485",
+      "name": "Cháo Canh 24",
+      "group": "food",
+      "subtype": "restaurant",
+      "lat": 17.480353,
+      "lon": 106.620954
+    },
+    {
+      "id": "osm-node-5349101523",
+      "name": "Com",
+      "group": "food",
+      "subtype": "restaurant",
+      "lat": 17.461212,
+      "lon": 106.624821
+    },
+    {
+      "id": "osm-node-6669331491",
+      "name": "Cuong Ly",
+      "group": "food",
+      "subtype": "restaurant",
+      "lat": 17.472854,
+      "lon": 106.6302
+    },
+    {
+      "id": "osm-node-5249923723",
+      "name": "cơm hến bún hên",
+      "group": "food",
+      "subtype": "restaurant",
+      "lat": 17.470582,
+      "lon": 106.617124
+    },
+    {
+      "id": "osm-node-11350906452",
+      "name": "Evening food market",
+      "group": "food",
+      "subtype": "restaurant",
+      "lat": 17.478571,
+      "lon": 106.624074
+    },
+    {
+      "id": "osm-node-6669332385",
+      "name": "Gem coffee",
+      "group": "food",
+      "subtype": "bar",
+      "lat": 17.472688,
+      "lon": 106.618048
+    },
+    {
+      "id": "osm-node-14278702801",
+      "name": "Genkan Vegan Cafe",
+      "group": "food",
+      "subtype": "restaurant",
+      "lat": 17.463622,
+      "lon": 106.62281,
+      "opening_hours": "Mo-Su 07:00-21:00"
+    },
+    {
+      "id": "osm-node-5349101525",
+      "name": "Hoan Hong",
+      "group": "food",
+      "subtype": "restaurant",
+      "lat": 17.459695,
+      "lon": 106.625502
+    },
+    {
+      "id": "osm-node-8717884790",
+      "name": "Kiều Hưng",
+      "group": "food",
+      "subtype": "bar",
+      "lat": 17.459319,
+      "lon": 106.624105
+    },
+    {
+      "id": "osm-way-941172727",
+      "name": "Kyoto Lounge Đồng Hới",
+      "group": "food",
+      "subtype": "bar",
+      "lat": 17.467416,
+      "lon": 106.615279
+    },
+    {
+      "id": "osm-node-5349092622",
+      "name": "Lotteria",
+      "group": "food",
+      "subtype": "fast_food",
+      "lat": 17.463413,
+      "lon": 106.624821
+    },
+    {
+      "id": "osm-node-4791662321",
+      "name": "Lươn CHỊ NGẠNH",
+      "group": "food",
+      "subtype": "restaurant",
+      "lat": 17.467158,
+      "lon": 106.59814
+    },
+    {
+      "id": "osm-node-11668431269",
+      "name": "Met Ga Nhi Nguyen",
+      "group": "food",
+      "subtype": "restaurant",
+      "lat": 17.479511,
+      "lon": 106.603901,
+      "phone": "0336564197"
+    },
+    {
+      "id": "osm-node-13430494107",
+      "name": "Monta",
+      "group": "food",
+      "subtype": "restaurant",
+      "lat": 17.45752,
+      "lon": 106.644993
+    },
+    {
+      "id": "osm-node-4304776092",
+      "name": "Nhu Y Restaurant",
+      "group": "food",
+      "subtype": "restaurant",
+      "lat": 17.477343,
+      "lon": 106.622824
+    },
+    {
+      "id": "osm-way-941372428",
+      "name": "Nhà hàng Everland",
+      "group": "food",
+      "subtype": "restaurant",
+      "lat": 17.458243,
+      "lon": 106.622773
+    },
+    {
+      "id": "osm-way-975257973",
+      "name": "Nhà hàng Luxe Palace",
+      "group": "food",
+      "subtype": "restaurant",
+      "lat": 17.475971,
+      "lon": 106.615122
+    },
+    {
+      "id": "osm-node-5314612622",
+      "name": "Nhà Hàng Nổi Binh Minh",
+      "group": "food",
+      "subtype": "restaurant",
+      "lat": 17.45816,
+      "lon": 106.625238,
+      "phone": "+842323997777"
+    },
+    {
+      "id": "osm-way-941172722",
+      "name": "Nhà hàng nổi Phố Biển",
+      "group": "food",
+      "subtype": "restaurant",
+      "lat": 17.46816,
+      "lon": 106.626017
+    },
+    {
+      "id": "osm-node-5358387622",
+      "name": "Nhán Dăt Tiêc",
+      "group": "food",
+      "subtype": "restaurant",
+      "lat": 17.468242,
+      "lon": 106.597822
+    },
+    {
+      "id": "osm-node-12330760786",
+      "name": "Oregano Pizza",
+      "group": "food",
+      "subtype": "restaurant",
+      "lat": 17.477831,
+      "lon": 106.621862
+    },
+    {
+      "id": "osm-node-5018141121",
+      "name": "QUAN THAO ANH",
+      "group": "food",
+      "subtype": "restaurant",
+      "lat": 17.480399,
+      "lon": 106.621323
+    },
+    {
+      "id": "osm-node-13430494108",
+      "name": "Regal",
+      "group": "food",
+      "subtype": "restaurant",
+      "lat": 17.457248,
+      "lon": 106.645197
+    },
+    {
+      "id": "osm-node-12333478727",
+      "name": "Suki Food & Drink",
+      "group": "food",
+      "subtype": "fast_food",
+      "lat": 17.474605,
+      "lon": 106.623
+    },
+    {
+      "id": "osm-node-5018135722",
+      "name": "Thuy Duong",
+      "group": "food",
+      "subtype": "restaurant",
+      "lat": 17.479634,
+      "lon": 106.621241
+    },
+    {
+      "id": "osm-node-6081924785",
+      "name": "Từ Quý",
+      "group": "food",
+      "subtype": "restaurant",
+      "lat": 17.464699,
+      "lon": 106.626842
+    },
+    {
+      "id": "osm-node-6669331490",
+      "name": "Uri Coffee & Bistro",
+      "group": "food",
+      "subtype": "bar",
+      "lat": 17.472771,
+      "lon": 106.616866
+    },
+    {
+      "id": "osm-node-6435425638",
+      "name": "vegetarien",
+      "group": "food",
+      "subtype": "restaurant",
+      "lat": 17.462974,
+      "lon": 106.625785
+    },
+    {
+      "id": "osm-node-8717907809",
+      "name": "Cafe Thạch Thảo",
+      "group": "cafe",
+      "subtype": "cafe",
+      "lat": 17.465716,
+      "lon": 106.619334
+    },
+    {
+      "id": "osm-node-4991390021",
+      "name": "coco's coffe",
+      "group": "cafe",
+      "subtype": "cafe",
+      "lat": 17.466175,
+      "lon": 106.617508
+    },
+    {
+      "id": "osm-node-6314399685",
+      "name": "Cà phê Bờ sông",
+      "group": "cafe",
+      "subtype": "cafe",
+      "lat": 17.476192,
+      "lon": 106.623296,
+      "phone": "0888797337",
+      "opening_hours": "24/7"
+    },
+    {
+      "id": "osm-node-7217404985",
+      "name": "Cây Sung",
+      "group": "cafe",
+      "subtype": "cafe",
+      "lat": 17.476089,
+      "lon": 106.603238
+    },
+    {
+      "id": "osm-node-9852699108",
+      "name": "Công ty Inmobi",
+      "group": "cafe",
+      "subtype": "cafe",
+      "lat": 17.467712,
+      "lon": 106.636664,
+      "opening_hours": "Mo-Fr 07:00-17:00",
+      "website": "https://inmobivn.com/"
+    },
+    {
+      "id": "osm-node-5358742321",
+      "name": "DZ Coffee",
+      "group": "cafe",
+      "subtype": "cafe",
+      "lat": 17.466258,
+      "lon": 106.604953
+    },
+    {
+      "id": "osm-node-4983372121",
+      "name": "fcafe",
+      "group": "cafe",
+      "subtype": "cafe",
+      "lat": 17.476491,
+      "lon": 106.616905
+    },
+    {
+      "id": "osm-node-5018135723",
+      "name": "ICED Cafe",
+      "group": "cafe",
+      "subtype": "cafe",
+      "lat": 17.476591,
+      "lon": 106.62344
+    },
+    {
+      "id": "osm-node-5349101522",
+      "name": "Long Café",
+      "group": "cafe",
+      "subtype": "cafe",
+      "lat": 17.461873,
+      "lon": 106.624567
+    },
+    {
+      "id": "osm-node-5312904722",
+      "name": "Lou Café",
+      "group": "cafe",
+      "subtype": "cafe",
+      "lat": 17.476353,
+      "lon": 106.622201
+    },
+    {
+      "id": "osm-node-1011648975",
+      "name": "QB",
+      "group": "cafe",
+      "subtype": "cafe",
+      "lat": 17.463391,
+      "lon": 106.623601
+    },
+    {
+      "id": "osm-way-941372421",
+      "name": "Sabochi",
+      "group": "cafe",
+      "subtype": "cafe",
+      "lat": 17.460922,
+      "lon": 106.617097
+    },
+    {
+      "id": "osm-way-941172721",
+      "name": "Saigon Garden",
+      "group": "cafe",
+      "subtype": "cafe",
+      "lat": 17.468135,
+      "lon": 106.625076
+    },
+    {
+      "id": "osm-node-5629787724",
+      "name": "Sophie Homy",
+      "group": "cafe",
+      "subtype": "cafe",
+      "lat": 17.468323,
+      "lon": 106.598627,
+      "phone": "0932394596",
+      "opening_hours": "24/7"
+    },
+    {
+      "id": "osm-node-5349083324",
+      "name": "Square Coffee",
+      "group": "cafe",
+      "subtype": "cafe",
+      "lat": 17.463036,
+      "lon": 106.62461
+    },
+    {
+      "id": "osm-node-11655732869",
+      "name": "Square Coffee",
+      "group": "cafe",
+      "subtype": "cafe",
+      "lat": 17.463323,
+      "lon": 106.624772
+    },
+    {
+      "id": "osm-node-7194628085",
+      "name": "Talk cafe",
+      "group": "cafe",
+      "subtype": "cafe",
+      "lat": 17.476442,
+      "lon": 106.622182,
+      "phone": "+84914189266",
+      "opening_hours": "Mo-Su 06:30-21:00",
+      "website": "https://www.aepd-vn.org/"
+    },
+    {
+      "id": "osm-node-4304702094",
+      "name": "Thach Thao Coffee & Fast food",
+      "group": "cafe",
+      "subtype": "cafe",
+      "lat": 17.46527,
+      "lon": 106.620271
+    },
+    {
+      "id": "osm-node-13985577788",
+      "name": "Tiệm Chay Trạm Xanh",
+      "group": "cafe",
+      "subtype": "cafe",
+      "lat": 17.469335,
+      "lon": 106.597077
+    },
+    {
+      "id": "osm-node-4319338691",
+      "name": "Tree Huger Cafe",
+      "group": "cafe",
+      "subtype": "cafe",
+      "lat": 17.476045,
+      "lon": 106.623307,
+      "opening_hours": "Mo-Su 08:30-21:30"
+    },
+    {
+      "id": "osm-node-11618629068",
+      "name": "Trung Nguyên Coffee",
+      "group": "cafe",
+      "subtype": "cafe",
+      "lat": 17.456082,
+      "lon": 106.646816
+    },
+    {
+      "id": "osm-node-5358395021",
+      "name": "Zippo Café",
+      "group": "cafe",
+      "subtype": "cafe",
+      "lat": 17.468227,
+      "lon": 106.597981
+    },
+    {
+      "id": "osm-node-4399041021",
+      "name": "Bom Baby Shop",
+      "group": "shopping",
+      "subtype": "supermarket",
+      "lat": 17.471,
+      "lon": 106.619963,
+      "opening_hours": "7:00-22:00"
+    },
+    {
+      "id": "osm-node-14444243077",
+      "name": "Bách hóa XANH",
+      "group": "shopping",
+      "subtype": "supermarket",
+      "lat": 17.473946,
+      "lon": 106.621555
+    },
+    {
+      "id": "osm-node-14444243485",
+      "name": "Bách hóa XANH",
+      "group": "shopping",
+      "subtype": "supermarket",
+      "lat": 17.471463,
+      "lon": 106.617114
+    },
+    {
+      "id": "osm-way-994105234",
+      "name": "Chợ Bắc Lý",
+      "group": "shopping",
+      "subtype": "marketplace",
+      "lat": 17.481626,
+      "lon": 106.599693
+    },
+    {
+      "id": "osm-way-974512826",
+      "name": "Chợ Công Đoàn",
+      "group": "shopping",
+      "subtype": "marketplace",
+      "lat": 17.470524,
+      "lon": 106.592323
+    },
+    {
+      "id": "osm-way-1110315186",
+      "name": "Chợ Lộc Đại",
+      "group": "shopping",
+      "subtype": "marketplace",
+      "lat": 17.493711,
+      "lon": 106.593629
+    },
+    {
+      "id": "osm-way-994105233",
+      "name": "Chợ Nam Lý",
+      "group": "shopping",
+      "subtype": "marketplace",
+      "lat": 17.467209,
+      "lon": 106.603805
+    },
+    {
+      "id": "osm-node-11350925677",
+      "name": "Chợ Đồng Hới",
+      "group": "shopping",
+      "subtype": "marketplace",
+      "lat": 17.46458,
+      "lon": 106.627558,
+      "opening_hours": "Mo-Su 05:00-09:00"
+    },
+    {
+      "id": "osm-way-87200797",
+      "name": "Chợ Đồng Hới",
+      "group": "shopping",
+      "subtype": "marketplace",
+      "lat": 17.464011,
+      "lon": 106.627026
+    },
+    {
+      "id": "osm-way-975348818",
+      "name": "Chợ Đồng Mỹ",
+      "group": "shopping",
+      "subtype": "marketplace",
+      "lat": 17.478258,
+      "lon": 106.623941
+    },
+    {
+      "id": "osm-way-994105235",
+      "name": "Chợ Đồng Phú",
+      "group": "shopping",
+      "subtype": "marketplace",
+      "lat": 17.469621,
+      "lon": 106.616997
+    },
+    {
+      "id": "osm-way-1025046482",
+      "name": "Công ty Vương Thuận",
+      "group": "shopping",
+      "subtype": "supermarket",
+      "lat": 17.476692,
+      "lon": 106.61634
+    },
+    {
+      "id": "osm-node-9025014752",
+      "name": "WinMart",
+      "group": "shopping",
+      "subtype": "supermarket",
+      "lat": 17.465578,
+      "lon": 106.626233
+    },
+    {
+      "id": "osm-node-1011330648",
+      "name": "Agribank",
+      "group": "utility",
+      "subtype": "bank",
+      "lat": 17.480937,
+      "lon": 106.617745
+    },
+    {
+      "id": "osm-node-1010615158",
+      "name": "BIDV",
+      "group": "utility",
+      "subtype": "bank",
+      "lat": 17.486579,
+      "lon": 106.601317
+    },
+    {
+      "id": "osm-node-8717884890",
+      "name": "BIDV",
+      "group": "utility",
+      "subtype": "bank",
+      "lat": 17.464247,
+      "lon": 106.62365
+    },
+    {
+      "id": "osm-way-941166724",
+      "name": "BIDV",
+      "group": "utility",
+      "subtype": "bank",
+      "lat": 17.470391,
+      "lon": 106.608476
+    },
+    {
+      "id": "osm-way-1120776806",
+      "name": "Bãi đỗ xe số 1",
+      "group": "utility",
+      "subtype": "parking",
+      "lat": 17.476306,
+      "lon": 106.609014
+    },
+    {
+      "id": "osm-way-1120776805",
+      "name": "Bãi đỗ xe số 2",
+      "group": "utility",
+      "subtype": "parking",
+      "lat": 17.475265,
+      "lon": 106.607943
+    },
+    {
+      "id": "osm-way-1120776804",
+      "name": "Bãi đỗ xe số 3",
+      "group": "utility",
+      "subtype": "parking",
+      "lat": 17.470951,
+      "lon": 106.608851
+    },
+    {
+      "id": "osm-way-941166733",
+      "name": "Bệnh viện Hữu nghị Việt Nam - Cuba Đồng Hới",
+      "group": "utility",
+      "subtype": "hospital",
+      "lat": 17.47434,
+      "lon": 106.600716
+    },
+    {
+      "id": "osm-way-1023580842",
+      "name": "Bệnh viện Mắt Bắc Quảng Trị",
+      "group": "utility",
+      "subtype": "hospital",
+      "lat": 17.474969,
+      "lon": 106.605149
+    },
+    {
+      "id": "osm-way-1023580841",
+      "name": "Bệnh viện Y học cổ truyền và Phục hồi chức năng Bắc Quảng Trị",
+      "group": "utility",
+      "subtype": "hospital",
+      "lat": 17.475632,
+      "lon": 106.605142
+    },
+    {
+      "id": "osm-way-943923351",
+      "name": "Cây xăng Hưng Phát số 5",
+      "group": "utility",
+      "subtype": "fuel",
+      "lat": 17.463688,
+      "lon": 106.607416
+    },
+    {
+      "id": "osm-way-975253386",
+      "name": "Cây xăng Thuận Lý",
+      "group": "utility",
+      "subtype": "fuel",
+      "lat": 17.466439,
+      "lon": 106.599082
+    },
+    {
+      "id": "osm-node-14099942553",
+      "name": "Gulf",
+      "group": "utility",
+      "subtype": "fuel",
+      "lat": 17.465028,
+      "lon": 106.59482
+    },
+    {
+      "id": "osm-node-8717884892",
+      "name": "Ngân hàng MB",
+      "group": "utility",
+      "subtype": "bank",
+      "lat": 17.465229,
+      "lon": 106.623463
+    },
+    {
+      "id": "osm-way-1051314830",
+      "name": "Petrolimex Quảng Trị",
+      "group": "utility",
+      "subtype": "fuel",
+      "lat": 17.472711,
+      "lon": 106.603606
+    },
+    {
+      "id": "osm-node-4440518594",
+      "name": "PV Oil",
+      "group": "utility",
+      "subtype": "fuel",
+      "lat": 17.488419,
+      "lon": 106.60055
+    },
+    {
+      "id": "osm-node-5349077925",
+      "name": "Sacombank",
+      "group": "utility",
+      "subtype": "bank",
+      "lat": 17.461243,
+      "lon": 106.625144
+    },
+    {
+      "id": "osm-node-2733843737",
+      "name": "Vietcombank",
+      "group": "utility",
+      "subtype": "atm",
+      "lat": 17.471332,
+      "lon": 106.622714
+    },
+    {
+      "id": "osm-node-6439962015",
+      "name": "Vietcombank",
+      "group": "utility",
+      "subtype": "bank",
+      "lat": 17.471562,
+      "lon": 106.622309
+    },
+    {
+      "id": "osm-node-1012680785",
+      "name": "VietinBank",
+      "group": "utility",
+      "subtype": "bank",
+      "lat": 17.482068,
+      "lon": 106.614668
+    },
+    {
+      "id": "osm-node-1012680901",
+      "name": "Vikki Bank",
+      "group": "utility",
+      "subtype": "bank",
+      "lat": 17.475282,
+      "lon": 106.621327
+    }
+  ]
+}
