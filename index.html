@@ -8,11 +8,11 @@
  html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#bfe3f2}
  #c{position:fixed;inset:0;touch-action:none}
  /* [Menu/Giờ thật] cột icon bên trái, ẩn/hiện được, không che pin/thẻ/cần gạt */
- .bar{position:fixed;left:10px;top:118px;display:flex;flex-direction:column;gap:8px;align-items:center;z-index:5}
- .bar button{width:50px;height:50px;padding:0;border-radius:50%;font-size:21px;display:grid;place-items:center}
+ .bar{position:fixed;left:10px;top:112px;display:flex;flex-direction:column;gap:6px;align-items:center;z-index:5}
+ .bar button{width:42px;height:42px;padding:0;border-radius:50%;font-size:17px;display:grid;place-items:center;opacity:.94}
  .bar button small{font-size:10px;font-weight:700;line-height:1}
  .bar.hidden{display:none}
- #menuToggle{position:fixed;left:10px;top:64px;z-index:6;width:50px;height:50px;padding:0;border-radius:50%;font-size:22px}
+ #menuToggle{position:fixed;left:10px;top:64px;z-index:6;width:42px;height:42px;padding:0;border-radius:50%;font-size:19px}
  .title{position:fixed;left:10px;top:10px;z-index:5;display:flex;align-items:center;gap:10px}
  #searchBtn{width:44px;height:44px;padding:0;border-radius:50%;font-size:20px;flex:none;background:#0b7ea4;color:#fff}
  .title{background:rgba(255,255,255,.92);border-radius:14px;padding:8px 12px;font-weight:700;color:#073b4c;box-shadow:0 2px 10px rgba(0,0,0,.15)}
@@ -90,6 +90,8 @@
  /* [/Du lịch: tìm kiếm/gần tôi/chia sẻ] */
  #debug{position:fixed;left:10px;top:118px;z-index:7;background:rgba(0,0,0,.72);color:#b6ffb6;font:12px/1.5 monospace;border-radius:10px;padding:8px 10px;display:none;white-space:pre}
  @media (max-width:560px){#card{bottom:148px}#lightPanel{top:auto;bottom:148px}.credit{display:none}}
+ /* [Mạng yếu] thanh báo đang dùng bản đệm khi mất mạng */
+ #offlineBar{position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:8;background:rgba(7,59,76,.94);color:#fff;border-radius:999px;padding:8px 16px;font-size:13px;display:none;max-width:92vw;text-align:center;box-shadow:0 2px 10px rgba(0,0,0,.2)}
  /* [Dịch vụ OSM] chip lọc nhóm + thẻ dịch vụ */
  #svcFilters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
  #svcFilters button{padding:7px 10px;font-size:13px;box-shadow:none;background:#eef6f8}
@@ -103,6 +105,24 @@
  #svcCard .row a{border-radius:999px;background:#2e9e4f;color:#fff;text-decoration:none;box-shadow:0 2px 10px rgba(0,0,0,.15)}
  #svcClose{position:absolute;top:8px;right:8px;width:34px;height:34px;padding:0;font-size:18px}
  @media (max-width:560px){#svcCard{left:10px;bottom:148px;width:min(340px,calc(100vw - 52px))}}
+ /* [Du lịch v10] danh sách đã lưu / đỗ xe / nhiều điểm dừng / giọng nói */
+ #planPanel{left:70px;top:64px;width:min(350px,calc(100vw - 52px));display:none;max-height:calc(100vh - 170px);overflow:auto}
+ #planPanel h2{margin:0 34px 6px 0;font-size:17px}
+ #planPanel h3{margin:14px 0 4px;font-size:15px}
+ #planClose{position:absolute;top:8px;right:8px;width:34px;height:34px;padding:0;font-size:18px}
+ #planPanel .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+ #planPanel .row button,#planPanel .row a{padding:8px 11px;font-size:13px}
+ #planPanel .row a{border-radius:999px;background:#0b7ea4;color:#fff;text-decoration:none;box-shadow:0 2px 10px rgba(0,0,0,.15)}
+ #planPanel .note{font-size:12px;color:#3d6b7a;line-height:1.45;margin:6px 0}
+ .planRow{display:flex;align-items:center;gap:6px;background:#f4fafc;border-radius:12px;margin-top:7px;padding:8px 10px}
+ .planRow .nm{flex:1;line-height:1.3;font-size:14px}
+ .planRow .nm small{display:block;color:#3d6b7a}
+ .planRow button{flex:none;padding:6px 9px;font-size:13px;box-shadow:none;background:#eef6f8}
+ .tourMini{flex:none;padding:7px 9px;font-size:13px;box-shadow:none;background:#eef6f8}
+ #tourSearchRow{display:flex;gap:8px}
+ #tourSearchRow #tourSearch{flex:1}
+ #voiceBtn{flex:none;width:46px;padding:0;font-size:19px}
+ @media (max-width:560px){#planPanel{top:auto;bottom:148px;left:10px}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 </head>
@@ -112,24 +132,26 @@
 <div class="title"><span>Đồng Hới 3D <small>10 địa danh + Thắp sáng di sản · tên tạm</small></span><button id="searchBtn" title="Tìm kiếm" aria-label="Tìm kiếm">🔍</button></div>
 <button id="menuToggle" title="Ẩn/hiện menu" aria-label="Ẩn/hiện menu">☰</button>
 <div class="bar" id="menuBar">
- <button id="fly" class="on" title="Bay" aria-label="Bay">🕊️</button>
- <button id="walk" title="Đi bộ" aria-label="Đi bộ">🚶</button>
+ <button id="fly" class="on" title="Bay" aria-label="Bay">🕊️<small>Bay</small></button>
+ <button id="walk" title="Đi bộ" aria-label="Đi bộ">🚶<small>Đi bộ</small></button>
  <button id="quality" title="Chất lượng" aria-label="Chất lượng">⚙️<small id="qualityName">Nhẹ</small></button>
  <button id="lightBtn" title="Thắp sáng di sản" aria-label="Thắp sáng di sản">🏮<small id="lightCount">0/10</small></button>
  <!-- [Menu/Giờ thật] nút bật/tắt đèn, chỉ hiện chiều tối/đêm -->
- <button id="lampToggle" title="Bật/tắt đèn" aria-label="Bật/tắt đèn" style="display:none">💡</button>
+ <button id="lampToggle" title="Bật/tắt đèn" aria-label="Bật/tắt đèn" style="display:none">💡<small>Đèn</small></button>
  <!-- [Định vị/Chỉ đường] nút vị trí của tôi -->
- <button id="locateBtn" title="Vị trí của tôi" aria-label="Vị trí của tôi">◎</button>
+ <button id="locateBtn" title="Vị trí của tôi" aria-label="Vị trí của tôi">◎<small>Vị trí</small></button>
  <!-- [Du lịch: tìm kiếm/gần tôi/chia sẻ] nút tìm kiếm / gần tôi -->
- <button id="nearBtn" title="Gần tôi" aria-label="Gần tôi">📍</button>
+ <button id="nearBtn" title="Gần tôi" aria-label="Gần tôi">📍<small>Gần</small></button>
  <!-- [Dịch vụ OSM] nút lớp dịch vụ nhà nghỉ/quán ăn/tiện ích -->
- <button id="svcBtn" title="Nhà nghỉ, quán ăn, tiện ích" aria-label="Dịch vụ">🏨</button>
- <button id="photoBtn" title="Chụp ảnh" aria-label="Chụp ảnh">📷</button>
- <button id="resetBtn" title="Về góc nhìn đầu" aria-label="Về góc nhìn đầu">⌂</button>
- <button id="helpBtn" title="Hướng dẫn" aria-label="Hướng dẫn">?</button>
+ <button id="svcBtn" title="Nhà nghỉ, quán ăn, tiện ích" aria-label="Dịch vụ">🏨<small>Dịch vụ</small></button>
+ <!-- [Du lịch v10] danh sách đã lưu / đỗ xe / nhiều điểm dừng -->
+ <button id="planBtn" title="Đã lưu, đỗ xe, nhiều điểm dừng" aria-label="Đã lưu">🔖<small>Đã lưu <span id="planCount"></span></small></button>
+ <button id="photoBtn" title="Chụp ảnh" aria-label="Chụp ảnh">📷<small>Chụp</small></button>
+ <button id="resetBtn" title="Về góc nhìn đầu" aria-label="Về góc nhìn đầu">⌂<small>Góc đầu</small></button>
+ <button id="helpBtn" title="Hướng dẫn" aria-label="Hướng dẫn">?<small>Hướng dẫn</small></button>
  <div class="compass" title="La bàn"><div class="needle" id="needle"><span class="n">Bắc</span><span class="arr"></span><span class="s">Nam</span></div></div>
 </div>
-<div class="credit">Dữ liệu sông/bờ biển/đường/vị trí nhà: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> (ODbL). Bản đồ minh họa; tuyến chỉ đường trong bản đồ là ước tính, dẫn đường thật dùng nút Google Maps. Kéo một ngón để di chuyển bản đồ, chụm để phóng, xoay hai ngón để xoay hướng; chạm địa danh để mở thẻ.</div>
+<div class="credit">Dữ liệu sông/bờ biển/đường/tên đường/khu vực/vị trí nhà: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> (ODbL). Bản đồ minh họa; tuyến chỉ đường trong bản đồ là ước tính, dẫn đường thật dùng nút Google Maps. Kéo một ngón để di chuyển bản đồ, chụm để phóng, xoay hai ngón để xoay hướng; chạm địa danh để mở thẻ.</div>
 <div id="joy"><div id="knob"></div><div id="joyLabel">Cần gạt di chuyển</div></div>
 <div id="card" class="panel" role="dialog" aria-live="polite">
  <button id="cardClose" aria-label="Đóng">×</button>
@@ -143,6 +165,9 @@
   <button id="cardRoute">Chỉ đường</button>
   <!-- [Du lịch: tìm kiếm/gần tôi/chia sẻ] nút chia sẻ điểm hẹn -->
   <button id="cardShare">Chia sẻ điểm hẹn</button>
+  <!-- [Du lịch v10] lưu / thêm điểm dừng từ thẻ địa danh -->
+  <button id="cardSave">☆ Lưu</button>
+  <button id="cardStop">＋ Điểm dừng</button>
   <button id="cardLang">EN</button>
  </div>
  <div id="cardRouteNote">Bấm “Chỉ đường” sẽ gửi tọa độ của bạn tới OSRM để tính tuyến. Định vị thường không lưu, không gửi đi đâu.</div>
@@ -178,7 +203,11 @@
   <button id="tourTabSearch" class="on">Tìm kiếm</button>
   <button id="tourTabNear">Gần tôi</button>
  </div>
- <input id="tourSearch" type="search" placeholder="Nhập tên địa danh…" autocomplete="off">
+ <div id="tourSearchRow">
+  <input id="tourSearch" type="search" placeholder="Nhập tên địa danh…" autocomplete="off">
+  <!-- [Du lịch v10] tìm kiếm giọng nói tiếng Việt (trình duyệt hỗ trợ) -->
+  <button id="voiceBtn" title="Tìm bằng giọng nói" aria-label="Tìm bằng giọng nói">🎤</button>
+ </div>
  <!-- [Dịch vụ OSM] lọc nhóm dịch vụ -->
  <div id="svcFilters"></div>
  <div id="tourList"></div>
@@ -194,9 +223,46 @@
   <button id="svcRoute">Chỉ đường</button>
   <a id="svcCall" href="#" style="display:none">📞 Gọi</a>
   <button id="svcFly">Bay tới đây</button>
+  <!-- [Du lịch v10] lưu / thêm điểm dừng từ thẻ dịch vụ -->
+  <button id="svcSave">☆ Lưu</button>
+  <button id="svcStop">＋ Điểm dừng</button>
  </div>
  <div id="svcNote" class="meta"></div>
 </div>
+<!-- [Du lịch v10] bảng đã lưu / đỗ xe / nhiều điểm dừng -->
+<div id="planPanel" class="panel" role="dialog" aria-live="polite">
+ <button id="planClose" aria-label="Đóng">×</button>
+ <h2 id="planTitle">Đã lưu &amp; hành trình</h2>
+ <div class="note" id="planNote"></div>
+ <h3 id="planSavedTitle">Danh sách đã lưu</h3>
+ <div id="planSavedList"></div>
+ <div class="row">
+  <button id="planShareList">Chia sẻ danh sách</button>
+  <button id="planSaveShared" style="display:none">Lưu danh sách được chia sẻ</button>
+ </div>
+ <h3 id="planParkingTitle">Vị trí đỗ xe</h3>
+ <div class="note" id="planParkingInfo"></div>
+ <div class="row">
+  <button id="planParkGps">🅿️ Lưu chỗ đỗ (GPS)</button>
+  <button id="planParkCenter">Lưu tâm bản đồ</button>
+  <button id="planParkRoute" style="display:none">Chỉ đường về xe</button>
+  <button id="planParkDelete" style="display:none">Xóa chỗ đỗ</button>
+ </div>
+ <h3 id="planStopsTitle">Chỉ đường nhiều điểm dừng</h3>
+ <div id="planStopsList"></div>
+ <div class="row">
+  <button id="planWalk" class="on">Đi bộ</button>
+  <button id="planBike">Xe máy</button>
+  <button id="planRouteBtn">Chỉ đường qua các điểm</button>
+ </div>
+ <div class="note" id="planRouteInfo"></div>
+ <div class="row">
+  <a id="planGmaps" href="https://www.google.com/maps" target="_blank" rel="noopener noreferrer" style="display:none">Mở Google Maps</a>
+  <button id="planClearStops">Xóa điểm dừng</button>
+ </div>
+ <div class="note" id="planPrivacy"></div>
+</div>
+<!-- [/Du lịch v10] -->
 <div id="help" class="panel" role="dialog" aria-label="Hướng dẫn">
  <button id="helpClose" aria-label="Đóng">×</button>
  <h2>Khám phá Đồng Hới 3D</h2>
@@ -206,7 +272,10 @@
  <p>🧭 La bàn chữ <b>B</b> chỉ hướng Bắc; nút <b>⌂ Góc nhìn đầu</b> đưa về cảnh mở đầu.</p>
  <p>🏮 Cảnh theo giờ thật tại máy bạn: sáng/trưa/chiều tối/đêm. Chiều tối và đêm có nút 💡 bật/tắt đèn. Thắp đủ đèn một vùng, các đèn của vùng sáng lên. Tiến độ lưu trên máy của bạn.</p>
  <p>🏨 Nút nhà nghỉ/quán ăn mở lớp dịch vụ (lưu trú, ăn uống, cà phê, mua sắm, tiện ích) từ dữ liệu OpenStreetMap.</p>
+ <p>🔖 Nút <b>Đã lưu</b>: lưu địa danh/dịch vụ/đường, chia sẻ danh sách, lưu chỗ đỗ xe trên máy, chỉ đường qua tối đa 5 điểm dừng. 🎤 trong Tìm kiếm: nói tiếng Việt nếu trình duyệt hỗ trợ.</p>
+ <p>🛣️ Tên đường và khu vực hiện theo mức phóng; tìm kiếm cũng tìm được tên đường. Mất mạng sau lần tải đầu, bản đồ dùng bản đệm trên máy (chỉ đường OSRM/Google Maps vẫn cần mạng).</p>
 </div>
+<div id="offlineBar" role="status"></div>
 <div id="toast"></div>
 <div id="debug"></div>
 <script>
@@ -979,7 +1048,9 @@ document.getElementById('cardLang').onclick=()=>{
   drawTextSprite(sp,cardLang==='vi'?sp.userData.def.vi:sp.userData.def.en);
  if(currentLandmark)openCard(currentLandmark); renderLights(); navRefreshLang();
  // [Du lịch: tìm kiếm/gần tôi/chia sẻ] đổi ngôn ngữ bảng du lịch
- if(typeof tourRefreshLang==='function')tourRefreshLang();};
+ if(typeof tourRefreshLang==='function')tourRefreshLang();
+ // [Du lịch v10] đổi ngôn ngữ bảng đã lưu/hành trình
+ if(typeof planRefreshLang==='function')planRefreshLang();};
 document.getElementById('cardFly').onclick=()=>{if(currentLandmark)flyTo(currentLandmark);};
 const lightPanel=document.getElementById('lightPanel');
 document.getElementById('lightBtn').onclick=()=>{
@@ -1293,7 +1364,7 @@ let tourNearTimer=null, tourNearKey='';
 const TOUR_TXT={
  vi:{search:'🔍 Tìm kiếm',near:'📍 Gần tôi',tabSearch:'Tìm kiếm',
   tabNear:'Gần tôi',titleSearch:'Tìm kiếm',titleNear:'Điểm gần tôi',
-  placeholder:'Tìm địa danh, nhà nghỉ, quán ăn… (không dấu cũng được)',
+  placeholder:'Tìm địa danh, đường, nhà nghỉ, quán ăn… (không dấu cũng được)',
   noResult:'Không thấy địa danh nào khớp. Thử gõ ngắn hơn, ví dụ “me suot”.',
   nearHint:'Bật “Vị trí của tôi” để xem địa danh gần bạn nhất. Vị trí chỉ tính trên máy, không lưu, không gửi đi đâu.',
   enableLoc:'◎ Bật vị trí của tôi',route:'Chỉ đường',share:'Chia sẻ điểm hẹn',
@@ -1303,7 +1374,7 @@ const TOUR_TXT={
   crow:'chim bay'},
  en:{search:'🔍 Search',near:'📍 Near me',tabSearch:'Search',
   tabNear:'Near me',titleSearch:'Search',titleNear:'Near me',
-  placeholder:'Search landmarks, hotels, restaurants… (accents optional)',
+  placeholder:'Search landmarks, streets, hotels, restaurants… (accents optional)',
   noResult:'No matching landmark. Try a shorter word, e.g. “market”.',
   nearHint:'Turn on “My location” to see the landmarks nearest you. Location is computed on-device only, never stored or sent.',
   enableLoc:'◎ Turn on my location',route:'Directions',share:'Share meeting point',
@@ -1321,7 +1392,9 @@ function tourSearch(query){
  const q=tourNorm(query);
  const items=[...placedLandmarks].sort((a,b)=>a.order-b.order)
   // [Dịch vụ OSM] tìm cả nhà nghỉ/quán ăn/tiện ích, có nhãn nhóm
-  .concat(typeof svcSearchItems==='function'?svcSearchItems():[]);
+  .concat(typeof svcSearchItems==='function'?svcSearchItems():[])
+  // [Nhãn đường/khu vực] tìm cả tên đường/khu vực OSM khi có truy vấn
+  .concat(q&&typeof lblSearchItems==='function'?lblSearchItems():[]);
  if(!q)return items.slice(0,60);
  return items.filter(lm=>tourNorm(lm.name_vi).includes(q)||
   tourNorm(lm.name_en).includes(q)||
@@ -1342,12 +1415,16 @@ function tourRow(lm,distM){
  main.style.cssText='flex:1;text-align:left;box-shadow:none;background:transparent;padding:0';
  const nm=document.createElement('span'); nm.className='nm';
  const isSvc=!!lm.group; // [Dịch vụ OSM]
- nm.textContent=(isSvc?'':lm.order+'. ')+(vi?lm.name_vi:(lm.name_en||lm.name_vi));
+ const isLbl=!!lm.lblKind; // [Nhãn đường/khu vực]
+ nm.textContent=(isSvc||isLbl?'':lm.order+'. ')+(vi?lm.name_vi:(lm.name_en||lm.name_vi));
  const sub=document.createElement('small');
  sub.textContent=isSvc?svcGroupLabel(lm.group)+' · '+svcSubtypeLabel(lm.subtype)
+  :isLbl?(lm.lblKind==='area'?(vi?'Khu vực · OpenStreetMap':'Area · OpenStreetMap')
+        :(vi?'Đường · OpenStreetMap':'Street · OpenStreetMap'))
   :(vi?(lm.name_en||''):(lm.name_vi||''));
  nm.appendChild(sub); main.appendChild(nm);
  main.onclick=()=>{if(isSvc){svcOpenCard(lm);svcFlyTo(lm);}
+  else if(isLbl){flyTo(lm);toast(lm.name_vi);}
   else{openCard(lm);flyTo(lm);}};
  row.appendChild(main);
  if(typeof distM==='number'){
@@ -1356,8 +1433,10 @@ function tourRow(lm,distM){
  }
  const route=document.createElement('button');
  route.className='tourRoute'; route.textContent=t.route;
- route.onclick=()=>{if(lm.group)svcOpenCard(lm);else openCard(lm);navOpenDirections(lm);};
+ route.onclick=()=>{if(lm.group)svcOpenCard(lm);else if(!lm.lblKind)openCard(lm);navOpenDirections(lm);};
  row.appendChild(route);
+ // [Du lịch v10] nút lưu / thêm điểm dừng trên mỗi dòng kết quả
+ if(typeof planRowButtons==='function')planRowButtons(lm,row);
  return row;
 }
 function tourRender(){
@@ -1366,8 +1445,8 @@ function tourRender(){
   tourTab==='search'?t.titleSearch:t.titleNear;
  document.getElementById('tourTabSearch').classList.toggle('on',tourTab==='search');
  document.getElementById('tourTabNear').classList.toggle('on',tourTab==='near');
- document.getElementById('tourSearch').style.display=
-  tourTab==='search'?'block':'none';
+ document.getElementById('tourSearchRow').style.display=
+  tourTab==='search'?'flex':'none'; // [Du lịch v10] kèm nút giọng nói
  list.textContent='';
  if(tourTab==='search'){
   const found=tourSearch(document.getElementById('tourSearch').value);
@@ -1646,6 +1725,650 @@ window.__dh3dSvc={list:()=>services.map(sv=>({id:sv.id,name:sv.name,
 // ===== [/Dịch vụ OSM] =====
 
 
+// ===== [Nhãn đường/khu vực] dữ liệu nền ngoài 10 địa danh =====
+// data/labels.json: tên đường + tên khu vực trích từ OpenStreetMap
+// (ODbL, ghi nguồn/ngày lấy trong file), một nhãn đại diện cho mỗi tên
+// đường, không tự đặt tên. Hiện theo mức phóng: khu vực khi phóng xa,
+// đường chính ở phóng trung bình, đường nhỏ khi phóng gần; chống chồng
+// chữ với nhau và nhường nhãn địa danh. Bể 10 sprite dùng lại nên tối
+// đa 10 draw call, chỉ vẽ tập đang hiện. Tải song song, lỗi không sập
+// cảnh. Tìm kiếm (khối Du lịch) cũng tìm được tên đường/khu vực.
+const LBL_MAX=10;
+let mapLabels=[], lblPool=[], lblDrawCalls=0, lblShown=[], lblLastKey='';
+function lblTierVisible(tier,d){
+ if(tier===0)return d>=850;          // khu vực: phóng xa
+ if(tier===1)return d<=2700;         // đường chính: trung bình/xa vừa
+ if(tier===2)return d<=1550;         // đường vừa
+ return d<=820;                      // đường nhỏ: phóng gần
+}
+function lblSearchItems(){
+ return mapLabels.map(l=>({id:l.id,name_vi:l.name,
+  name_en:l.name_en||l.name,lat:l.lat,lon:l.lon,x:l.x,z:l.z,
+  lblKind:l.kind}));
+}
+// Chọn tối đa LBL_MAX nhãn: đúng tầng theo khoảng cách máy quay, trong
+// khung hình, ưu tiên tầng thấp + đường dài, không chồng chữ với nhãn
+// địa danh đang hiện và với nhãn đã chọn trước.
+function lblSelect(camDist){
+ const fovK=innerHeight/(2*Math.tan(camera.fov*Math.PI/360));
+ const blocked=[];
+ const v=new THREE.Vector3();
+ for(const lm of placedLandmarks){
+  if(!lm.nameLabel||!lm.nameLabel.visible)continue;
+  v.copy(lm.nameLabel.position).project(camera);
+  if(v.z>1)continue;
+  const d=camera.position.distanceTo(lm.nameLabel.position);
+  const wPx=(lm.nameLabel.scale.x/Math.max(1,d))*fovK;
+  blocked.push({sx:(v.x*0.5+0.5)*innerWidth,sy:(-v.y*0.5+0.5)*innerHeight,
+   wPx,hPx:wPx/lm.nameLabel.userData.aspect});
+ }
+ const cands=[];
+ for(const l of mapLabels){
+  if(!lblTierVisible(l.tier,camDist))continue;
+  v.set(l.x,l.tier===0?64:26,l.z).project(camera);
+  if(v.z>1)continue;
+  const sx=(v.x*0.5+0.5)*innerWidth, sy=(-v.y*0.5+0.5)*innerHeight;
+  if(sx<-80||sx>innerWidth+80||sy<-40||sy>innerHeight+40)continue;
+  const d=camera.position.distanceTo(v.set(l.x,26,l.z));
+  const scale=l.tier===0?Math.max(150,Math.min(380,d*0.2))
+   :Math.max(52,Math.min(118,d*0.075));
+  const wPx=scale/Math.max(1,d)*fovK;
+  cands.push({l,sx,sy,scale,wPx,hPx:wPx/(512/96),
+   prio:l.tier*1000000-(l.length_m||0)});
+ }
+ cands.sort((a,b)=>a.prio-b.prio);
+ const accepted=[];
+ for(const c of cands){
+  if(accepted.length>=LBL_MAX)break;
+  const hit=r=>Math.abs(r.sx-c.sx)<(r.wPx+c.wPx)/2*0.92&&
+   Math.abs(r.sy-c.sy)<(r.hPx+c.hPx)/2+4;
+  if(blocked.some(hit)||accepted.some(hit))continue;
+  accepted.push(c);
+ }
+ return accepted;
+}
+function lblEnsurePool(){
+ if(lblPool.length)return;
+ for(let i=0;i<LBL_MAX;i++){
+  const sp=textSprite('',true);
+  sp.renderOrder=7; sp.visible=false;
+  scene.add(sp); lblPool.push(sp); lblDrawCalls++;
+ }
+}
+function lblUpdate(force){
+ if(!mapLabels.length)return;
+ const key=Math.round(dist/60)+':'+Math.round(target.x/120)+':'+
+  Math.round(target.z/120)+':'+Math.round(yaw*8);
+ if(!force&&key===lblLastKey)return;
+ lblLastKey=key;
+ lblEnsurePool();
+ const chosen=lblSelect(dist);
+ lblShown=chosen.map(c=>c.l.id);
+ lblPool.forEach((sp,i)=>{
+  const c=chosen[i];
+  if(!c){sp.visible=false;return;}
+  const text=cardLang==='vi'||!c.l.name_en?c.l.name:c.l.name_en;
+  if(sp.userData.lblText!==text){drawTextSprite(sp,text);
+   sp.userData.lblText=text;}
+  sp.position.set(c.l.x,c.l.tier===0?64:26,c.l.z);
+  sp.scale.set(c.scale,c.scale/sp.userData.aspect,1);
+  sp.material.opacity=c.l.tier===0?0.92:0.8;
+  sp.visible=true;
+ });
+}
+const labelsPromise=fetch('data/labels.json')
+ .then(r=>{if(!r.ok)throw new Error('labels '+r.status);return r.json();})
+ .then(data=>{
+  mapLabels=(Array.isArray(data&&data.labels)?data.labels:[])
+   .filter(l=>l&&l.name&&typeof l.lat==='number'&&typeof l.lon==='number')
+   .map(l=>{const [x,z]=latLonToXZ(l.lat,l.lon);return{...l,x,z};});
+  lblLastKey=''; lblUpdate(true);
+ })
+ .catch(err=>{console.warn('Không tải được nhãn đường/khu vực; bản đồ vẫn chạy.',err);});
+window.__dh3dLbl={list:()=>mapLabels.map(l=>({id:l.id,name:l.name,
+  kind:l.kind,class:l.class,tier:l.tier})),
+ select:d=>lblSelect(d).map(c=>c.l.id),
+ tierVisible:lblTierVisible,update:()=>lblUpdate(true),
+ state:()=>({count:mapLabels.length,shown:[...lblShown],
+  drawCalls:lblDrawCalls,max:LBL_MAX})};
+// ===== [/Nhãn đường/khu vực] =====
+
+// ===== [Mạng yếu] bộ nhớ đệm Service Worker =====
+// Sau lần tải đầu có mạng, trang + dữ liệu bản đồ (kể cả labels.json)
+// và thư viện Three.js được đệm trên máy; mất mạng vẫn mở được bản đồ.
+// Chiến lược trong sw.js: trang/dữ liệu ưu tiên mạng (có mạng là bản
+// mới nhất, không kẹt bản cũ), đệm chỉ dự phòng khi mạng lỗi; thư viện
+// CDN theo phiên bản cố định thì lấy đệm trước. Chỉ đường OSRM/Google
+// Maps vẫn cần mạng, đã có tuyến thẳng ước tính dự phòng. Khi đang
+// dùng bản đệm/mất mạng, thanh báo hiện rõ. Đăng ký chỉ trên HTTPS
+// hoặc localhost; lỗi đăng ký không ảnh hưởng bản đồ.
+const DH3D_CACHE_VERSION='v10-1'; // giữ khớp CACHE_VERSION trong sw.js
+function dh3dShouldRegisterSW(loc){
+ if(!loc)return false;
+ return loc.protocol==='https:'||loc.hostname==='localhost'||
+  loc.hostname==='127.0.0.1';
+}
+function dh3dOfflineBar(show){
+ const el=document.getElementById('offlineBar');
+ if(!el)return;
+ el.textContent=cardLang==='vi'
+  ?'📴 Đang dùng bản đệm trên máy (mất mạng). Chỉ đường cần mạng.'
+  :'📴 Using the cached copy on this device (offline). Directions need network.';
+ el.style.display=show?'block':'none';
+}
+let dh3dSWState={registered:false,controller:false,updateFound:false};
+if('serviceWorker' in navigator&&dh3dShouldRegisterSW(location)){
+ const hadController=!!navigator.serviceWorker.controller;
+ dh3dSWState.controller=hadController;
+ navigator.serviceWorker.register('sw.js')
+  .then(reg=>{
+   dh3dSWState.registered=true;
+   if(reg.update)reg.update().catch(()=>{});
+   reg.addEventListener&&reg.addEventListener('updatefound',()=>{
+    dh3dSWState.updateFound=true;});
+  })
+  .catch(err=>console.warn('Không đăng ký được bộ nhớ đệm; bản đồ vẫn chạy.',err));
+ navigator.serviceWorker.addEventListener('message',e=>{
+  if(e.data&&e.data.type==='dh3d-served-from-cache')dh3dOfflineBar(true);
+ });
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{
+  dh3dSWState.controller=true;
+  if(hadController)toast(cardLang==='vi'
+   ?'Có bản mới của Đồng Hới 3D. Tải lại trang để dùng bản mới.'
+   :'A new version is ready. Reload to use it.');
+ });
+}
+addEventListener('offline',()=>dh3dOfflineBar(true));
+addEventListener('online',()=>dh3dOfflineBar(false));
+if(typeof navigator!=='undefined'&&navigator.onLine===false)
+ dh3dOfflineBar(true);
+window.__dh3dOffline={shouldRegister:dh3dShouldRegisterSW,
+ cacheVersion:DH3D_CACHE_VERSION,bar:dh3dOfflineBar,
+ state:()=>({...dh3dSWState,
+  barVisible:document.getElementById('offlineBar').style.display==='block'})};
+// ===== [/Mạng yếu] =====
+
+// ===== [Du lịch v10] đã lưu / đỗ xe / nhiều điểm dừng / giọng nói =====
+// Khối riêng để Lotus ghép với đồ họa của Phong (nút Chụp ảnh ghép trên
+// live không nằm trong gói này, không bị đụng). Cộng HTML/CSS cùng nhãn
+// [Du lịch v10], 1 dòng gọi planRowButtons() trong tourRow(), 1 dòng
+// planRefreshLang() khi đổi ngôn ngữ, 1 dòng debug. Không sửa dữ liệu
+// địa danh/dịch vụ/nhãn.
+//
+// Riêng tư: danh sách đã lưu + chỗ đỗ chỉ lưu localStorage trên máy,
+// không gửi máy chủ. Link chia sẻ danh sách chỉ chứa loại/id/tên/tọa độ
+// của điểm đã lưu, KHÔNG chứa vị trí người dùng/chỗ đỗ. OSRM chỉ gọi
+// khi bấm "Chỉ đường qua các điểm" (ghi rõ tại bảng). Giọng nói dùng
+// SpeechRecognition của trình duyệt nếu có: trang không lưu/gửi bản ghi,
+// nhưng trình duyệt/nhà cung cấp của nó có thể xử lý âm thanh.
+const PLAN_SAVED_KEY='dong-hoi-3d:saved:v1';
+const PLAN_PARK_KEY='dong-hoi-3d:parking:v1';
+const PLAN_MAX_SAVED=50, PLAN_MAX_STOPS=5;
+let planSaved=[], planShared=null, planParking=null, planStops=[];
+let planMode='walk', planRouteAbort=null, planDrawCalls=0, planPins=null;
+const PLAN_TXT={
+ vi:{title:'Đã lưu & hành trình',saved:'Danh sách đã lưu',
+  note:'Điểm đã lưu và chỗ đỗ chỉ lưu trên máy này. Link chia sẻ danh sách không chứa vị trí của bạn.',
+  empty:'Chưa lưu điểm nào. Bấm ☆ ở kết quả tìm kiếm/gần tôi hoặc trên thẻ địa danh/dịch vụ.',
+  shared:'Danh sách được chia sẻ',saveShared:'Lưu danh sách được chia sẻ',
+  shareList:'Chia sẻ danh sách',copied:'Đã sao chép link danh sách đã lưu.',
+  shareFail:'Không chia sẻ/sao chép được link danh sách.',
+  listBad:'Link danh sách không hợp lệ hoặc ngoài khu vực bản đồ.',
+  save:'☆ Lưu',savedBtn:'★ Đã lưu',stop:'＋ Điểm dừng',
+  added:'Đã lưu: ',removed:'Đã bỏ lưu: ',full:'Danh sách đã lưu tối đa 50 điểm.',
+  stopAdded:'Đã thêm điểm dừng: ',stopFull:'Tối đa 5 điểm dừng.',
+  stopDup:'Điểm này đã có trong hành trình.',
+  parking:'Vị trí đỗ xe',parkNone:'Chưa lưu chỗ đỗ. Lưu bằng GPS khi đang ở cạnh xe, hoặc lưu tâm bản đồ hiện tại.',
+  parkGps:'🅿️ Lưu chỗ đỗ (GPS)',parkCenter:'Lưu tâm bản đồ',
+  parkRoute:'Chỉ đường về xe',parkDelete:'Xóa chỗ đỗ',
+  parkSavedGps:'Đã lưu chỗ đỗ theo GPS (chỉ trên máy này).',
+  parkSavedCenter:'Đã lưu tâm bản đồ làm chỗ đỗ (chỉ trên máy này, không phải GPS).',
+  parkDeleted:'Đã xóa chỗ đỗ.',parkFromGps:'Chỗ đỗ lưu theo GPS',
+  parkFromCenter:'Chỗ đỗ lưu theo tâm bản đồ (không phải GPS)',
+  stops:'Chỉ đường nhiều điểm dừng',
+  stopsHint:'Thêm tối đa 5 điểm bằng nút ＋ Điểm dừng ở tìm kiếm/gần tôi/danh sách đã lưu.',
+  walk:'Đi bộ',bike:'Xe máy',routeBtn:'Chỉ đường qua các điểm',
+  clearStops:'Xóa điểm dừng',gmaps:'Mở Google Maps',
+  needStops:'Hãy thêm ít nhất 2 điểm dừng, hoặc 1 điểm khi đã bật vị trí của tôi.',
+  loading:'Đang tính tuyến qua các điểm…',est:'ước tính',crow:'tuyến thẳng ước tính',
+  osrmFail:'Không tính được tuyến theo đường (mạng/OSRM), đang hiện tuyến thẳng ước tính qua các điểm. Dẫn đường thật: mở Google Maps.',
+  privacy:'Bấm “Chỉ đường qua các điểm” sẽ gửi tọa độ điểm đầu/các điểm dừng tới OSRM để tính tuyến. Chỗ đỗ và danh sách đã lưu không gửi đi đâu.',
+  voice:'Tìm bằng giọng nói',voiceOn:'Đang nghe… hãy nói tên địa danh.',
+  voiceNo:'Trình duyệt này không hỗ trợ tìm bằng giọng nói. Hãy gõ tên (không dấu cũng được).',
+  voiceFail:'Không nghe rõ. Hãy thử lại hoặc gõ tên.',
+  voiceNote:'Giọng nói do trình duyệt xử lý (có thể qua nhà cung cấp của trình duyệt); trang không lưu bản ghi.',
+  fly:'Bay tới',route:'Chỉ đường',remove:'Xóa',
+  kind:{landmark:'Địa danh',service:'Dịch vụ',street:'Đường/khu vực',point:'Điểm'}},
+ en:{title:'Saved & trip',saved:'Saved list',
+  note:'Saved places and parking are stored only on this device. Shared-list links never contain your location.',
+  empty:'Nothing saved yet. Tap ☆ in search/nearby results or on a landmark/service card.',
+  shared:'Shared list',saveShared:'Save this shared list',
+  shareList:'Share list',copied:'Saved-list link copied.',
+  shareFail:'Could not share/copy the list link.',
+  listBad:'Shared-list link is invalid or outside the map area.',
+  save:'☆ Save',savedBtn:'★ Saved',stop:'＋ Stop',
+  added:'Saved: ',removed:'Removed: ',full:'Saved list is full (50 places).',
+  stopAdded:'Stop added: ',stopFull:'Up to 5 stops.',
+  stopDup:'This place is already in the trip.',
+  parking:'Parking location',parkNone:'No parking saved. Save by GPS next to your vehicle, or save the current map center.',
+  parkGps:'🅿️ Save parking (GPS)',parkCenter:'Save map center',
+  parkRoute:'Directions to vehicle',parkDelete:'Delete parking',
+  parkSavedGps:'Parking saved from GPS (this device only).',
+  parkSavedCenter:'Map center saved as parking (this device only, not GPS).',
+  parkDeleted:'Parking deleted.',parkFromGps:'Parking saved from GPS',
+  parkFromCenter:'Parking saved from map center (not GPS)',
+  stops:'Multi-stop directions',
+  stopsHint:'Add up to 5 stops with the ＋ Stop button in search/nearby/saved list.',
+  walk:'Walking',bike:'Motorbike',routeBtn:'Route through stops',
+  clearStops:'Clear stops',gmaps:'Open Google Maps',
+  needStops:'Add at least 2 stops, or 1 stop with my location on.',
+  loading:'Computing route through stops…',est:'estimate',crow:'straight-line estimate',
+  osrmFail:'Road route unavailable (network/OSRM); showing a straight-line estimate through the stops. For real navigation open Google Maps.',
+  privacy:'Tapping “Route through stops” sends the start/stop coordinates to OSRM. Parking and saved places are never sent anywhere.',
+  voice:'Voice search',voiceOn:'Listening… say a place name.',
+  voiceNo:'This browser does not support voice search. Please type (accents optional).',
+  voiceFail:'Could not hear that. Try again or type.',
+  voiceNote:'Speech is processed by your browser (possibly its provider); this page stores no recording.',
+  fly:'Fly here',route:'Directions',remove:'Remove',
+  kind:{landmark:'Landmark',service:'Service',street:'Street/area',point:'Place'}}};
+const planT=()=>PLAN_TXT[cardLang==='vi'?'vi':'en'];
+const planInFrame=(lat,lon)=>isFinite(lat)&&isFinite(lon)&&
+ lat>=17.455&&lat<=17.505&&lon>=106.590&&lon<=106.660;
+function planItemOf(lm){
+ if(!lm||typeof lm.lat!=='number'||typeof lm.lon!=='number')return null;
+ const kind=lm.group?'service':lm.lblKind?'street'
+  :(lm.order?'landmark':'point');
+ return{kind,id:String(lm.id||''),name:String(
+  cardLang==='vi'?(lm.name_vi||lm.name||''):(lm.name_en||lm.name_vi||lm.name||'')
+  ).slice(0,80),lat:lm.lat,lon:lm.lon};
+}
+const planKey=it=>it.kind+':'+it.id+':'+it.lat.toFixed(6)+','+it.lon.toFixed(6);
+function planLoad(){
+ try{const raw=localStorage.getItem(PLAN_SAVED_KEY);
+  const arr=raw?JSON.parse(raw):[];
+  planSaved=(Array.isArray(arr)?arr:[]).filter(it=>it&&it.name&&
+   planInFrame(it.lat,it.lon)).slice(0,PLAN_MAX_SAVED);
+ }catch(e){planSaved=[];}
+ try{const raw=localStorage.getItem(PLAN_PARK_KEY);
+  const pk=raw?JSON.parse(raw):null;
+  planParking=(pk&&planInFrame(pk.lat,pk.lon))?pk:null;
+ }catch(e){planParking=null;}
+}
+function planPersist(){
+ try{localStorage.setItem(PLAN_SAVED_KEY,JSON.stringify(planSaved));}catch(e){}
+ try{if(planParking)localStorage.setItem(PLAN_PARK_KEY,JSON.stringify(planParking));
+  else localStorage.removeItem(PLAN_PARK_KEY);}catch(e){}
+}
+const planIsSaved=it=>planSaved.some(s=>planKey(s)===planKey(it));
+function planToggleSave(lm){
+ const it=planItemOf(lm); if(!it)return false;
+ const t=planT(), idx=planSaved.findIndex(s=>planKey(s)===planKey(it));
+ if(idx>=0){planSaved.splice(idx,1);toast(t.removed+it.name);}
+ else{
+  if(planSaved.length>=PLAN_MAX_SAVED){toast(t.full);return false;}
+  planSaved.push(it);toast(t.added+it.name);
+ }
+ planPersist(); planRender(); tourRender(); return true;
+}
+function planAddStop(lm){
+ const it=planItemOf(lm); if(!it)return false;
+ const t=planT();
+ if(planStops.some(s=>planKey(s)===planKey(it))){toast(t.stopDup);return false;}
+ if(planStops.length>=PLAN_MAX_STOPS){toast(t.stopFull);return false;}
+ planStops.push(it); toast(t.stopAdded+it.name);
+ planRender(); return true;
+}
+function planFlyTo(it){
+ const [x,z]=latLonToXZ(it.lat,it.lon);
+ setMode('fly');
+ flyAnim={t:0,fromX:target.x,fromZ:target.z,fromDist:dist,
+  toX:Math.max(BOUNDS.minX,Math.min(BOUNDS.maxX,x)),
+  toZ:Math.max(BOUNDS.minZ,Math.min(BOUNDS.maxZ,z)),toDist:430};
+}
+function planDest(it){
+ return{id:it.id||'plan-point',name_vi:it.name,name_en:it.name,
+  lat:it.lat,lon:it.lon};
+}
+// Pin đã lưu (vàng) + điểm dừng (cam) + chỗ đỗ (xanh) gộp một lớp
+// Points dùng lại: tối đa 1 draw call cho cả ba loại.
+function planUpdatePins(){
+ const pts=[];
+ planSaved.forEach(it=>pts.push({it,color:[1,0.78,0.15]}));
+ if(planShared)planShared.forEach(it=>pts.push({it,color:[0.65,0.45,1]}));
+ planStops.forEach(it=>pts.push({it,color:[1,0.45,0.1]}));
+ if(planParking)pts.push({it:planParking,color:[0.1,0.45,1]});
+ if(planPins){scene.remove(planPins);
+  planPins.geometry.dispose(); planPins=null; planDrawCalls--;}
+ if(!pts.length)return;
+ const pos=new Float32Array(pts.length*3), col=new Float32Array(pts.length*3);
+ pts.forEach((p,i)=>{const [x,z]=latLonToXZ(p.it.lat,p.it.lon);
+  pos.set([x,34,z],i*3); col.set(p.color,i*3);});
+ const g=new THREE.BufferGeometry();
+ g.setAttribute('position',new THREE.BufferAttribute(pos,3));
+ g.setAttribute('color',new THREE.BufferAttribute(col,3));
+ planPins=new THREE.Points(g,new THREE.PointsMaterial({size:22,
+  vertexColors:true,depthTest:false,transparent:true,opacity:0.95,
+  sizeAttenuation:true}));
+ planPins.renderOrder=10; scene.add(planPins); planDrawCalls++;
+}
+function planRowEl(it,opts){
+ const t=planT(), row=document.createElement('div'); row.className='planRow';
+ const nm=document.createElement('span'); nm.className='nm';
+ nm.textContent=(opts&&opts.prefix?opts.prefix:'')+it.name;
+ const sub=document.createElement('small');
+ sub.textContent=t.kind[it.kind]||it.kind;
+ nm.appendChild(sub); row.appendChild(nm);
+ const mk=(label,fn)=>{const b=document.createElement('button');
+  b.textContent=label; b.onclick=fn; row.appendChild(b); return b;};
+ mk(t.fly,()=>planFlyTo(it));
+ mk(t.route,()=>navOpenDirections(planDest(it)));
+ if(!(opts&&opts.isStop))mk('＋',()=>planAddStop(it));
+ if(opts&&opts.onRemove)mk('×',opts.onRemove);
+ return row;
+}
+function planRender(){
+ const t=planT();
+ document.getElementById('planCount').textContent=
+  planSaved.length?String(planSaved.length):'';
+ const box=document.getElementById('planSavedList'); box.textContent='';
+ if(planShared&&planShared.length){
+  const h=document.createElement('div'); h.className='note';
+  h.textContent=t.shared+' ('+planShared.length+')'; box.appendChild(h);
+  planShared.forEach(it=>box.appendChild(planRowEl(it,{})));
+ }
+ if(!planSaved.length){
+  const hint=document.createElement('div'); hint.className='note';
+  hint.textContent=t.empty; box.appendChild(hint);
+ }else planSaved.forEach((it,i)=>box.appendChild(planRowEl(it,{
+  onRemove:()=>{planSaved.splice(i,1);planPersist();planRender();tourRender();}})));
+ document.getElementById('planSaveShared').style.display=
+  planShared&&planShared.length?'inline-block':'none';
+ const pkInfo=document.getElementById('planParkingInfo');
+ pkInfo.textContent=planParking
+  ?((planParking.source==='gps'?t.parkFromGps:t.parkFromCenter)+' · '+
+    planParking.lat.toFixed(6)+', '+planParking.lon.toFixed(6))
+  :t.parkNone;
+ document.getElementById('planParkRoute').style.display=
+  planParking?'inline-block':'none';
+ document.getElementById('planParkDelete').style.display=
+  planParking?'inline-block':'none';
+ const sbox=document.getElementById('planStopsList'); sbox.textContent='';
+ if(!planStops.length){
+  const hint=document.createElement('div'); hint.className='note';
+  hint.textContent=t.stopsHint; sbox.appendChild(hint);
+ }else planStops.forEach((it,i)=>sbox.appendChild(planRowEl(it,{
+  prefix:(i+1)+'. ',isStop:true,
+  onRemove:()=>{planStops.splice(i,1);planRender();}})));
+ document.getElementById('planWalk').classList.toggle('on',planMode==='walk');
+ document.getElementById('planBike').classList.toggle('on',planMode==='motorbike');
+ planUpdateGmaps(); planUpdatePins();
+}
+function planRefreshLang(){
+ const t=planT();
+ document.getElementById('planBtn').title=t.title;
+ document.getElementById('planTitle').textContent=t.title;
+ document.getElementById('planNote').textContent=t.note;
+ document.getElementById('planSavedTitle').textContent=t.saved;
+ document.getElementById('planShareList').textContent=t.shareList;
+ document.getElementById('planSaveShared').textContent=t.saveShared;
+ document.getElementById('planParkingTitle').textContent=t.parking;
+ document.getElementById('planParkGps').textContent=t.parkGps;
+ document.getElementById('planParkCenter').textContent=t.parkCenter;
+ document.getElementById('planParkRoute').textContent=t.parkRoute;
+ document.getElementById('planParkDelete').textContent=t.parkDelete;
+ document.getElementById('planStopsTitle').textContent=t.stops;
+ document.getElementById('planWalk').textContent=t.walk;
+ document.getElementById('planBike').textContent=t.bike;
+ document.getElementById('planRouteBtn').textContent=t.routeBtn;
+ document.getElementById('planClearStops').textContent=t.clearStops;
+ document.getElementById('planGmaps').textContent=t.gmaps;
+ document.getElementById('planPrivacy').textContent=t.privacy;
+ document.getElementById('cardSave').textContent=
+  currentLandmark&&planIsSaved(planItemOf(currentLandmark)||{})?t.savedBtn:t.save;
+ document.getElementById('cardStop').textContent=t.stop;
+ document.getElementById('svcSave').textContent=t.save;
+ document.getElementById('svcStop').textContent=t.stop;
+ document.getElementById('voiceBtn').title=t.voice+' — '+t.voiceNote;
+ document.getElementById('voiceBtn').setAttribute('aria-label',t.voice);
+ planRender();
+}
+// Nút ☆/＋ trên dòng tìm kiếm/gần tôi (gọi từ tourRow).
+function planRowButtons(lm,row){
+ const t=planT(), it=planItemOf(lm); if(!it)return;
+ const save=document.createElement('button'); save.className='tourMini';
+ save.textContent=planIsSaved(it)?'★':'☆'; save.title=t.save;
+ save.setAttribute('aria-label',t.save+' '+it.name);
+ save.onclick=()=>planToggleSave(lm);
+ const stop=document.createElement('button'); stop.className='tourMini';
+ stop.textContent='＋'; stop.title=t.stop;
+ stop.setAttribute('aria-label',t.stop+' '+it.name);
+ stop.onclick=()=>planAddStop(lm);
+ row.append(save,stop);
+}
+// Chia sẻ danh sách: chỉ loại/id/tên/tọa độ điểm đã lưu.
+function planShareListUrl(items){
+ const compact=(items||planSaved).map(it=>
+  [it.kind,it.id,it.name,Number(it.lat.toFixed(6)),Number(it.lon.toFixed(6))]);
+ const bytes=new TextEncoder().encode(JSON.stringify(compact));
+ let bin=''; bytes.forEach(b=>bin+=String.fromCharCode(b));
+ const b64=btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+ return location.origin+location.pathname+'#list='+b64;
+}
+function planParseListHash(hash){
+ const m=String(hash||'').match(/list=([A-Za-z0-9_-]+)/);
+ if(!m)return null;
+ try{
+  let b64=m[1].replace(/-/g,'+').replace(/_/g,'/');
+  while(b64.length%4)b64+='=';
+  const bin=atob(b64), bytes=new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+  const arr=JSON.parse(new TextDecoder().decode(bytes));
+  if(!Array.isArray(arr))return null;
+  const items=arr.slice(0,PLAN_MAX_SAVED).map(a=>{
+   if(!Array.isArray(a))return null;
+   const [kind,id,name,lat,lon]=a;
+   if(!planInFrame(Number(lat),Number(lon)))return null;
+   return{kind:['landmark','service','street','point'].includes(kind)?kind:'point',
+    id:String(id||'').slice(0,80),name:String(name||'').slice(0,80),
+    lat:Number(lat),lon:Number(lon)};
+  }).filter(Boolean);
+  return items.length?items:null;
+ }catch(e){return null;}
+}
+async function planShareList(){
+ const t=planT(), url=planShareListUrl();
+ try{
+  if(navigator.share){await navigator.share({title:t.saved,url});return url;}
+  throw new Error('no-share');
+ }catch(e){
+  if(e&&e.name==='AbortError')return url;
+  try{await navigator.clipboard.writeText(url);toast(t.copied);}
+  catch(e2){toast(t.shareFail);}
+  return url;
+ }
+}
+function planOpenListHash(){
+ const items=planParseListHash(location.hash);
+ if(!items){
+  if(/(^#|&)list=/.test(location.hash||''))toast(planT().listBad);
+  return false;
+ }
+ planShared=items;
+ document.getElementById('planPanel').style.display='block';
+ planRender(); planFlyTo(items[0]);
+ toast(planT().shared+': '+items.length);
+ return true;
+}
+// Đỗ xe: chỉ trên máy, không vào link chia sẻ, không gửi máy chủ.
+function planSaveParking(source,pos){
+ planParking={lat:pos.lat,lon:pos.lon,source,
+  savedAt:new Date().toISOString()};
+ planPersist(); planRender();
+ toast(source==='gps'?planT().parkSavedGps:planT().parkSavedCenter);
+}
+function planMapCenterLatLon(){
+ return{lat:CENTER.lat-target.z/110574,
+  lon:CENTER.lon+target.x/(111320*Math.cos(CENTER.lat*Math.PI/180))};
+}
+// Nhiều điểm dừng: OSRM qua các điểm theo thứ tự; có GPS thì điểm đầu
+// là vị trí người dùng, không có thì điểm dừng đầu là điểm xuất phát.
+function planRoutePoints(){
+ const stops=planStops.map(it=>({lat:it.lat,lon:it.lon,name:it.name}));
+ return navPos?[{lat:navPos.lat,lon:navPos.lon,name:'◎'},...stops]:stops;
+}
+function planOsrmUrl(points,mode){
+ const profile=mode==='motorbike'?'driving':'foot';
+ return 'https://router.project-osrm.org/route/v1/'+profile+'/'+
+  points.map(p=>p.lon+','+p.lat).join(';')+
+  '?overview=full&geometries=geojson&steps=false';
+}
+function planGmapsUrl(points,mode){
+ if(points.length<2)return 'https://www.google.com/maps';
+ const q=new URLSearchParams({api:'1',
+  origin:points[0].lat+','+points[0].lon,
+  destination:points[points.length-1].lat+','+points[points.length-1].lon,
+  travelmode:mode==='motorbike'?'driving':'walking'});
+ const mid=points.slice(1,-1);
+ if(mid.length)q.set('waypoints',mid.map(p=>p.lat+','+p.lon).join('|'));
+ return 'https://www.google.com/maps/dir/?'+q.toString();
+}
+function planUpdateGmaps(){
+ const a=document.getElementById('planGmaps'), pts=planRoutePoints();
+ if(pts.length>=2){a.href=planGmapsUrl(pts,planMode);
+  a.style.display='inline-block';}
+ else a.style.display='none';
+}
+function planRouteInfo(distM,fallback){
+ const t=planT();
+ document.getElementById('planRouteInfo').textContent=
+  (planMode==='motorbike'?t.bike:t.walk)+' · '+navFmtDist(distM)+
+  ' · ~'+navFmtTime(navEstimateMinutes(distM,planMode))+' ('+t.est+')'+
+  (fallback?' · '+t.crow:'');
+}
+async function planFetchRoute(){
+ const t=planT(), points=planRoutePoints();
+ if(points.length<2){toast(t.needStops);return false;}
+ document.getElementById('planRouteInfo').textContent=t.loading;
+ planUpdateGmaps();
+ if(planRouteAbort)planRouteAbort.abort();
+ planRouteAbort=('AbortController' in window)?new AbortController():null;
+ const timer=planRouteAbort?setTimeout(()=>planRouteAbort.abort(),8000):null;
+ try{
+  // Chỉ tại đây tọa độ mới rời máy: người dùng đã bấm chỉ đường.
+  const r=await fetch(planOsrmUrl(points,planMode),
+   planRouteAbort?{signal:planRouteAbort.signal}:{});
+  if(!r.ok)throw new Error('osrm '+r.status);
+  const data=await r.json();
+  const route=data&&data.routes&&data.routes[0];
+  const coords=route&&route.geometry&&route.geometry.coordinates;
+  if(data.code!=='Ok'||!Array.isArray(coords)||coords.length<2||
+     typeof route.distance!=='number')throw new Error('osrm route');
+  navDrawRoute(coords.map(c=>latLonToXZ(c[1],c[0])));
+  planRouteInfo(route.distance,false);
+  return true;
+ }catch(e){
+  console.warn('OSRM nhiều điểm không dùng được, tuyến thẳng dự phòng.',e);
+  let distM=0;
+  for(let i=1;i<points.length;i++)
+   distM+=navHaversineM(points[i-1],points[i]);
+  navDrawRoute(points.map(p=>latLonToXZ(p.lat,p.lon)));
+  planRouteInfo(distM,true); toast(t.osrmFail);
+  return false;
+ }finally{if(timer)clearTimeout(timer);}
+}
+// Giọng nói tiếng Việt qua trình duyệt; không hỗ trợ thì gõ tay.
+function planVoiceCtor(){
+ return window.SpeechRecognition||window.webkitSpeechRecognition||null;
+}
+function planVoiceStart(CtorOverride){
+ const t=planT(), Ctor=CtorOverride||planVoiceCtor();
+ if(!Ctor){toast(t.voiceNo);
+  document.getElementById('tourSearch').focus();return null;}
+ const rec=new Ctor();
+ rec.lang='vi-VN'; rec.interimResults=false; rec.maxAlternatives=1;
+ rec.onresult=e=>{
+  const text=e&&e.results&&e.results[0]&&e.results[0][0]&&
+   e.results[0][0].transcript;
+  if(text){document.getElementById('tourSearch').value=text;tourRender();}
+  else toast(t.voiceFail);
+ };
+ rec.onerror=()=>toast(t.voiceFail);
+ toast(t.voiceOn+' '+t.voiceNote);
+ try{rec.start();}catch(e){toast(t.voiceFail);return null;}
+ return rec;
+}
+document.getElementById('planBtn').onclick=()=>{
+ const panel=document.getElementById('planPanel');
+ panel.style.display=panel.style.display==='block'?'none':'block';
+ planRender();};
+document.getElementById('planClose').onclick=()=>
+ document.getElementById('planPanel').style.display='none';
+document.getElementById('planShareList').onclick=()=>planShareList();
+document.getElementById('planSaveShared').onclick=()=>{
+ if(!planShared)return;
+ let added=0;
+ for(const it of planShared){
+  if(planSaved.length>=PLAN_MAX_SAVED)break;
+  if(!planIsSaved(it)){planSaved.push(it);added++;}
+ }
+ planPersist(); planRender(); tourRender();
+ toast(planT().added+added);};
+document.getElementById('planParkGps').onclick=()=>{
+ navEnsureLocation(false)
+  .then(pos=>planSaveParking('gps',pos))
+  .catch(()=>{});};
+document.getElementById('planParkCenter').onclick=()=>
+ planSaveParking('center',planMapCenterLatLon());
+document.getElementById('planParkRoute').onclick=()=>{
+ if(planParking)navOpenDirections({id:'parking',
+  name_vi:'Chỗ đỗ xe',name_en:'Parking',
+  lat:planParking.lat,lon:planParking.lon});};
+document.getElementById('planParkDelete').onclick=()=>{
+ planParking=null; planPersist(); planRender(); toast(planT().parkDeleted);};
+document.getElementById('planWalk').onclick=()=>{
+ planMode='walk'; planRender();};
+document.getElementById('planBike').onclick=()=>{
+ planMode='motorbike'; planRender();};
+document.getElementById('planRouteBtn').onclick=()=>{
+ // Chưa có GPS: thử xin vị trí ngay lúc bấm; từ chối vẫn tính tuyến
+ // qua các điểm dừng (điểm đầu là điểm xuất phát).
+ if(navPos||planStops.length>=2)planFetchRoute();
+ else navEnsureLocation(false)
+  .then(()=>planFetchRoute()).catch(()=>planFetchRoute());};
+document.getElementById('planClearStops').onclick=()=>{
+ planStops=[]; navClearRouteMeshes();
+ document.getElementById('planRouteInfo').textContent=''; planRender();};
+document.getElementById('cardSave').onclick=()=>{
+ if(currentLandmark){planToggleSave(currentLandmark);planRefreshLang();}};
+document.getElementById('cardStop').onclick=()=>{
+ if(currentLandmark)planAddStop(currentLandmark);};
+document.getElementById('svcSave').onclick=()=>{
+ if(svcCurrent)planToggleSave(svcCurrent);};
+document.getElementById('svcStop').onclick=()=>{
+ if(svcCurrent)planAddStop(svcCurrent);};
+document.getElementById('voiceBtn').onclick=()=>planVoiceStart();
+window.addEventListener('hashchange',planOpenListHash);
+planLoad(); planRefreshLang();
+// Mở link danh sách sau khi module chạy xong (target/setMode ở cuối file).
+setTimeout(planOpenListHash,0);
+// Móc kiểm tra tự động (harness) + gỡ lỗi.
+window.__dh3dPlan={toggleSave:planToggleSave,addStop:planAddStop,
+ shareListUrl:planShareListUrl,shareList:planShareList,
+ parseListHash:planParseListHash,openListHash:planOpenListHash,
+ saveParking:planSaveParking,mapCenter:planMapCenterLatLon,
+ osrmUrl:planOsrmUrl,gmapsUrl:planGmapsUrl,fetchRoute:planFetchRoute,
+ routePoints:planRoutePoints,voiceStart:planVoiceStart,
+ render:planRender,refreshLang:planRefreshLang,
+ setMode:m=>{planMode=m;planRender();},
+ state:()=>({saved:planSaved.map(it=>({...it})),
+  shared:planShared?planShared.map(it=>({...it})):null,
+  parking:planParking?{...planParking}:null,
+  stops:planStops.map(it=>({...it})),mode:planMode,
+  drawCalls:planDrawCalls,pinsVisible:!!planPins,
+  panelVisible:document.getElementById('planPanel').style.display==='block'})};
+// ===== [/Du lịch v10] =====
+
+
 async function loadGeo(){
  const r=await fetch('data/geo-core.json'); if(!r.ok) throw new Error('geo');
  const geo=await r.json(); geoData=geo;
@@ -1861,34 +2584,20 @@ flyBtn.onclick=()=>setMode('fly'); walkBtn.onclick=()=>setMode('walk');
 setMode('fly');
 // Về góc nhìn đầu: đúng khung mở đầu (target/yaw/pitch/dist ban đầu).
 const HOME_VIEW={x:350,z:500,yaw:2.65,pitch:0.52,dist:1500};
-// [Đồ họa v8 phía Phong] Chụp ảnh trong bản đồ: vẽ lại khung hiện tại rồi
-// xuất PNG chú thích nhỏ; chỉ canvas 3D nên thẻ/nút không che ảnh.
 document.getElementById('photoBtn').onclick=()=>{
  updateLabels(); renderer.render(scene,camera);
- const out=document.createElement('canvas');
- out.width=canvas.width; out.height=canvas.height;
+ const out=document.createElement('canvas'); out.width=canvas.width; out.height=canvas.height;
  const ctx=out.getContext('2d'); ctx.drawImage(canvas,0,0);
  const label='Đồng Hới 3D · Thắp sáng di sản · '+litCount()+'/'+collectibleTotal();
- const fs=Math.max(18,Math.round(out.width*0.022));
- ctx.font='700 '+fs+'px system-ui,sans-serif';
- const w=ctx.measureText(label).width+fs*1.4, h=fs*1.9;
- ctx.fillStyle='rgba(7,59,76,.78)';
- ctx.beginPath();
- if(ctx.roundRect)ctx.roundRect(fs*0.7,out.height-h-fs*0.7,w,h,fs*0.55);
- else ctx.rect(fs*0.7,out.height-h-fs*0.7,w,h);
- ctx.fill();
- ctx.fillStyle='#fff'; ctx.textBaseline='middle';
- ctx.fillText(label,fs*1.4,out.height-h/2-fs*0.7);
- out.toBlob(blob=>{
-  if(!blob){toast(cardLang==='vi'?'Chưa chụp được ảnh.':'Photo failed.');return;}
-  const a=document.createElement('a');
-  a.href=URL.createObjectURL(blob);
-  const hr=new Date().getHours();
-  a.download='dong-hoi-3d-'+(hr>=19||hr<5?'night':hr>=17?'dusk':'day')+'.png';
-  document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(()=>URL.revokeObjectURL(a.href),4000);
-  toast(cardLang==='vi'?'Đã chụp ảnh Đồng Hới 3D.':'Dong Hoi 3D photo saved.');
- },'image/png');
+ const fs=Math.max(18,Math.round(out.width*0.022)); ctx.font='700 '+fs+'px system-ui,sans-serif';
+ const w=ctx.measureText(label).width+fs*1.4,h=fs*1.9; ctx.fillStyle='rgba(7,59,76,.78)'; ctx.beginPath();
+ if(ctx.roundRect)ctx.roundRect(fs*0.7,out.height-h-fs*0.7,w,h,fs*0.55); else ctx.rect(fs*0.7,out.height-h-fs*0.7,w,h);
+ ctx.fill(); ctx.fillStyle='#fff'; ctx.textBaseline='middle'; ctx.fillText(label,fs*1.4,out.height-h/2-fs*0.7);
+ out.toBlob(blob=>{ if(!blob){toast(cardLang==='vi'?'Chưa chụp được ảnh.':'Photo failed.');return;}
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+  const hr=new Date().getHours(); a.download='dong-hoi-3d-'+(hr>=19||hr<5?'night':hr>=17?'dusk':'day')+'.png';
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  toast(cardLang==='vi'?'Đã chụp ảnh Đồng Hới 3D.':'Dong Hoi 3D photo saved.'); },'image/png');
 };
 document.getElementById('resetBtn').onclick=()=>{
  setMode('fly'); flyAnim=null;
@@ -1960,6 +2669,7 @@ function tick(now){
  document.getElementById('needle').style.transform=
   'rotate('+(-heading*180/Math.PI).toFixed(1)+'deg)';
  updateLabels();
+ if(typeof lblUpdate==='function')lblUpdate(false); // [Nhãn đường/khu vực]
  renderer.render(scene,camera);
  if(debugOn){
   fpsEma=fpsEma?fpsEma*0.92+(1/Math.max(dt,0.001))*0.08:1/Math.max(dt,0.001);
@@ -1972,6 +2682,9 @@ function tick(now){
     '\nnav draws '+navDrawCalls+
     // [Du lịch: tìm kiếm/gần tôi/chia sẻ] mốc điểm hẹn tối đa 1 draw call
     '\ntour draws '+tourDrawCalls+'\nsvc draws '+svcDrawCalls+
+    '\nlbl draws '+lblDrawCalls+' shown '+lblShown.length+
+    // [Du lịch v10] pin đã lưu/đỗ xe/điểm dừng gộp 1 draw call
+    '\nplan draws '+(typeof planDrawCalls==='number'?planDrawCalls:0)+
     '\nquality '+QUALITY[qi].name+' houses '+
     Math.min(QUALITY[qi].houses,houseTotal||0);}
  }

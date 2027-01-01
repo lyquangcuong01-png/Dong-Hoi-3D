@@ -423,3 +423,173 @@ bỏ nút Hoàng hôn, cảnh theo giờ thật, menu cột icon bên trái ẩn
   khi đẩy xem trước. Gói tiếp theo: mạng yếu bằng bộ nhớ đệm; tuyến
   tham quan chờ Quy chốt; danh sách đã lưu/đỗ xe/nhiều điểm dừng theo
   lộ trình đã báo Lotus.
+
+## Cập nhật v9 (01/01/2027): nhãn đường/khu vực + mạng yếu
+
+Theo nhận xét nghiệm thu live qua Lotus: 10 địa danh là nhiệm vụ
+“Thắp sáng di sản”, ngoài ra bản đồ cần dữ liệu nền/dịch vụ. Gói v9 bổ
+sung tên đường/khu vực và bộ nhớ đệm mạng yếu; không sửa
+`data/landmarks.json`/`data/services.json`, không đụng nút Chụp ảnh
+của Phong (Lotus ghép riêng trên live).
+
+### Nhãn tên đường/khu vực (`data/labels.json` mới)
+
+- Trích xuất OpenStreetMap qua Overpass API (overpass-api.de) ngày
+  01/01/2027, khung lat 17.455–17.505, lon 106.590–106.660, ghi nguồn
+  “OpenStreetMap contributors, ODbL” và ngày lấy trong file.
+- OSM có 650 đoạn đường có tên thuộc primary/secondary/tertiary/
+  residential/unclassified; khử trùng còn **431 tên đường** (một nhãn
+  đại diện mỗi tên: điểm giữa đoạn dài nhất/cấp cao nhất, kèm hướng
+  đường và tổng chiều dài) và **12 tên khu vực** (P. Đồng Hới,
+  P. Đồng Thuận, Đồng Hới, 9 tổ dân phố/khu vực Bắc Lý–Lộc Đại–Phú Xá).
+  Không tự đặt tên nào.
+- Hiện theo mức phóng: khu vực khi phóng xa (≥850 m), đường chính
+  (34 tên) tới 2.700 m, đường vừa (38 tên) tới 1.550 m, đường nhỏ
+  (359 tên) khi phóng gần (≤820 m). Chống chồng chữ với nhau và
+  nhường nhãn địa danh; bể 10 sprite dùng lại, tối đa 10 draw call,
+  chỉ vẽ tập đang hiện. File 83 KB, nén gzip khoảng 13 KB.
+- Tìm kiếm không dấu tìm cả tên đường/khu vực (bấm bay tới, nút Chỉ
+  đường dùng lại OSRM/Google Maps). Tải song song, lỗi không sập cảnh.
+  Khối code `[Nhãn đường/khu vực]` tách riêng để ghép đồ họa.
+
+### Rà soát dữ liệu nền ngoài 10 điểm (số đo 01/01/2027)
+
+- Đường hiện có: 656 đoạn đã gộp trong `geo-batch2.json`, tổng dài
+  khoảng 170 km; OSM hiện có 1.683 way thuộc 6 cấp đường chính và
+  2.277 way highway mọi loại trong khung (số way không so trực tiếp
+  với số đoạn đã gộp/cắt lõi của đợt 2).
+- Nhà hiện có: 933 nhà (173 vị trí footprint thật OSM + 760 nhà mẫu
+  dọc mép đường), mức Nhẹ hiện 380. OSM hiện có 406 way + 2 relation
+  building trong khung; phần footprint thật trong lõi đã dùng 173.
+- Độ phủ lưới 500 m trong khung di chuyển: 84 ô có đường, 59 ô có
+  nhà — nhà thưa chủ yếu ở mặt nước/bờ Bảo Ninh và rìa khung, đúng
+  địa hình; không bổ sung nhà/đường bịa. Bổ sung đợt này là lớp tên
+  đường/khu vực + dịch vụ (v8); muốn dày nhà thật hơn cần trích lại
+  footprint và cân ngân sách Nhẹ trước.
+
+### Mạng yếu (`sw.js` mới + khối `[Mạng yếu]`)
+
+- Service Worker đệm trang, `data/*.json` (kể cả `labels.json`) và
+  thư viện Three.js CDN sau lần tải đầu có mạng; mất mạng vẫn mở
+  được bản đồ và hiện thanh báo “Đang dùng bản đệm trên máy”.
+- Tránh kẹt bản cũ: trang/dữ liệu ưu tiên mạng (có mạng là bản mới
+  nhất), đệm chỉ dự phòng khi mạng lỗi; tên đệm theo phiên bản
+  `dong-hoi-3d-v9-1`, kích hoạt xóa đệm cũ, có bản mới thì báo tải
+  lại trang. Tăng phiên bản đệm mỗi gói phát hành (giữ khớp
+  `DH3D_CACHE_VERSION` trong `index.html` và `CACHE_VERSION` trong
+  `sw.js`) — ghi chú ghép cho Lotus.
+- Chỉ đăng ký trên HTTPS/localhost; lỗi đăng ký/đệm CDN không làm
+  hỏng bản đồ. OSRM/Google Maps không qua đệm, vẫn cần mạng, đã có
+  tuyến thẳng ước tính dự phòng; vị trí người dùng không vào đệm.
+
+### Ngân sách và test v9
+
+- Cộng tối đa 10 draw call nhãn; tổng tối đa khoảng 59 draw call
+  (v8 ~49 + 10) khi hiện đủ mọi lớp, vẫn dưới ngân sách ~60/30.000
+  tam giác; mức Nhẹ giữ 380 nhà, riêng tư vị trí giữ nguyên.
+- `node tools/validate-landmarks.mjs`: đạt schema v2, đúng 10 cảnh
+  báo nguồn trống. Kiểm tra `labels.json`: 443 nhãn đều có tên, tọa
+  độ trong khung, 431 tên đường không trùng.
+- `node --check` module script và `sw.js`: đạt.
+- Harness Node (DOM/Three giả lập, dữ liệu thật, Service Worker giả
+  lập) **28/28 PASS**: nạp 443 nhãn (431 đường + 12 khu vực), tầng
+  nhãn đúng theo phóng xa/trung/gần, chọn nhãn không quá 10 ở mọi
+  khoảng cách thử, tìm không dấu “tran hung dao”/“quach xuan ky”
+  thấy đường và địa danh vẫn tìm được, không gọi OSRM; đăng ký SW
+  chỉ trên HTTPS/localhost, thanh báo bản đệm hiện/ẩn đúng; SW đệm
+  sẵn trang + dữ liệu + labels, ưu tiên mạng khi có mạng, mất mạng
+  trả bản đệm và báo cho trang, bỏ qua OSRM không đệm.
+- Chưa thử trên điện thoại/trình duyệt thật trong môi trường này:
+  cảm giác nhãn khi kéo/phóng thật, đệm mạng yếu sau khi tắt mạng
+  trên máy thật, FPS mức Nhẹ và ảnh/video — cần nghiệm thu trên live
+  sau khi Lotus ghép/đẩy. Gói tiếp theo theo lộ trình: danh sách đã
+  lưu + chia sẻ danh sách, lưu vị trí đỗ xe, chỉ đường nhiều điểm
+  dừng; tuyến tham quan gợi ý chờ Quy chốt thứ tự/thời gian dừng.
+
+## Cập nhật v10 (01/01/2027): đã lưu + đỗ xe + nhiều điểm dừng + giọng nói
+
+Theo lộ trình tính năng du lịch tham khảo Google Maps/Vietmap (chỉ học
+cách tổ chức tính năng, dữ liệu vẫn OSM/nguồn mở, không sao chép dữ
+liệu/bản đồ của Google/Vietmap). Không sửa `data/landmarks.json`,
+`data/services.json`, `data/labels.json`; không đụng nút Chụp ảnh của
+Phong (Lotus ghép riêng trên live). Code mới trong khối
+`[Du lịch v10]` + HTML/CSS cùng nhãn, 1 dòng gọi `planRowButtons()`
+trong `tourRow()`, 1 dòng `planRefreshLang()` khi đổi ngôn ngữ,
+1 dòng debug; giao diện song ngữ VI/EN theo ngôn ngữ thẻ.
+
+### Danh sách đã lưu + chia sẻ danh sách
+
+- Nút 🔖 trong menu cột icon trái mở bảng "Đã lưu & hành trình".
+  Lưu/bỏ lưu địa danh, dịch vụ, tên đường/khu vực bằng nút ☆/★ trên
+  dòng tìm kiếm/gần tôi và nút Lưu trên thẻ địa danh/dịch vụ; tối đa
+  50 điểm, lưu `localStorage` khóa `dong-hoi-3d:saved:v1` chỉ trên máy.
+- Mỗi điểm đã lưu: Bay tới, Chỉ đường (dùng lại OSRM/Google Maps v6),
+  ＋ thêm điểm dừng, × xóa. Pin vàng trên bản đồ.
+- Chia sẻ danh sách bằng link `#list=…` (Web Share API, dự phòng sao
+  chép clipboard): chỉ chứa loại/id/tên/tọa độ điểm đã lưu, KHÔNG chứa
+  vị trí người dùng hay chỗ đỗ. Mở link hiện danh sách được chia sẻ
+  (pin tím), bay tới điểm đầu, có nút lưu toàn bộ vào danh sách của
+  mình; chỉ nhận tọa độ trong khung lat 17.455–17.505,
+  lon 106.590–106.660, tên cắt 80 ký tự, hiển thị bằng textContent.
+
+### Lưu vị trí đỗ xe
+
+- "Lưu chỗ đỗ (GPS)" xin vị trí khi bấm và lưu tọa độ GPS;
+  "Lưu tâm bản đồ" lưu tâm khung hình hiện tại và ghi rõ không phải
+  GPS. Chỉ lưu `localStorage` khóa `dong-hoi-3d:parking:v1` trên máy,
+  không gửi máy chủ, không vào link chia sẻ.
+- Hiện pin xanh, nút "Chỉ đường về xe" dùng lại khối chỉ đường v6,
+  nút xóa chỗ đỗ. Đây là ngoại lệ lưu vị trí duy nhất và chỉ khi
+  người dùng chủ động bấm lưu; định vị thường vẫn không lưu/không gửi.
+
+### Chỉ đường nhiều điểm dừng
+
+- Thêm tối đa 5 điểm dừng (nút ＋ ở tìm kiếm/gần tôi/đã lưu/thẻ),
+  chống trùng, xóa từng điểm hoặc xóa hết; pin cam theo thứ tự.
+- Bấm "Chỉ đường qua các điểm" mới gọi OSRM công khai một tuyến qua
+  các điểm theo thứ tự (đi bộ `foot`/xe máy `driving`): có GPS thì
+  điểm đầu là vị trí người dùng, chưa có GPS thì thử xin vị trí lúc
+  bấm, từ chối vẫn tính từ điểm dừng đầu. Bảng ghi rõ tọa độ gửi tới
+  OSRM khi bấm. Tổng khoảng cách + thời gian ước tính (đi bộ
+  ~5 km/giờ, xe máy ~25 km/giờ, ghi "ước tính").
+- Nút Google Maps nhiều điểm (origin/destination/waypoints). OSRM
+  lỗi/mất mạng/quá hạn 8 giây: tuyến thẳng qua các điểm, tổng khoảng
+  cách chim bay từng chặng, ghi rõ "tuyến thẳng ước tính".
+
+### Tìm kiếm giọng nói tiếng Việt
+
+- Nút 🎤 cạnh ô tìm kiếm dùng `SpeechRecognition`/
+  `webkitSpeechRecognition` của trình duyệt, `lang='vi-VN'`; nghe được
+  thì điền vào ô tìm kiếm và tìm ngay (không dấu vẫn khớp).
+- Trình duyệt không hỗ trợ/nghe lỗi: báo rõ và quay về gõ tay.
+  Trang không lưu/gửi bản ghi; giao diện ghi chú trình duyệt/nhà cung
+  cấp của nó có thể xử lý âm thanh.
+
+### Ngân sách, ghép và test v10
+
+- Pin đã lưu/chia sẻ/điểm dừng/chỗ đỗ gộp một lớp Points dùng lại:
+  cộng tối đa 1 draw call; tuyến nhiều điểm dùng lại dải tuyến v6
+  (1 draw call + 2 mốc như chỉ đường đơn). Mức Nhẹ giữ 380 nhà,
+  không thư viện mới.
+- Tăng phiên bản đệm mạng yếu lên `v10-1` ở cả `DH3D_CACHE_VERSION`
+  (index.html) và `CACHE_VERSION` (sw.js) — ghi chú ghép cho Lotus:
+  giữ hai giá trị khớp nhau mỗi gói.
+- `node tools/validate-landmarks.mjs`: đạt schema v2, đúng 10 cảnh
+  báo nguồn trống; SHA-256 `landmarks.json`/`services.json`/
+  `labels.json` không đổi so với v9.
+- `node --check` module script và `sw.js`: đạt.
+- Harness Node (DOM/Three/Geolocation/fetch giả lập, dữ liệu thật)
+  **28/28 PASS**: lưu địa danh + dịch vụ + đường và lưu trữ trên máy,
+  bỏ lưu, link chia sẻ đi/về đúng 3 điểm và không chứa tọa độ
+  GPS/chỗ đỗ, mở link hiện danh sách chia sẻ, link ngoài khung bị từ
+  chối; đỗ xe tâm bản đồ ghi rõ nguồn, chỉ đường về xe, xóa, lưu GPS;
+  5 điểm dừng + chống trùng/chặn điểm thứ 6, URL OSRM đúng thứ tự
+  GPS → 5 điểm, tổng khoảng cách/thời gian, link Google Maps có
+  waypoints, OSRM lỗi ra tuyến thẳng ước tính, xe máy dùng profile
+  driving; giọng nói không hỗ trợ quay về gõ tay, giả lập nhận dạng
+  vi-VN điền đúng ô tìm kiếm; pin gộp tối đa 1 draw call.
+- Chưa thử trên điện thoại/trình duyệt thật trong môi trường này:
+  cảm giác bảng 🔖 trên màn hình hẹp, giọng nói tiếng Việt thật
+  (phụ thuộc trình duyệt), GPS đỗ xe và FPS mức Nhẹ — cần nghiệm thu
+  trên live sau khi Lotus ghép/đẩy. Tuyến tham quan gợi ý vẫn chờ Quy
+  chốt thứ tự điểm/thời gian dừng.
