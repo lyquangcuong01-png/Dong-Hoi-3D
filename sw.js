@@ -9,7 +9,7 @@
 //   tải mạng lần đầu; lỗi đệm CDN không làm hỏng trang.
 // - Mọi yêu cầu khác (OSRM, Google Maps...): đi thẳng mạng, không đệm
 //   (vị trí người dùng không bao giờ vào bộ nhớ đệm).
-const CACHE_VERSION = 'v10-1';
+const CACHE_VERSION = 'v10-3';
 const CACHE_NAME = 'dong-hoi-3d-' + CACHE_VERSION;
 const PRECACHE = [
   './',

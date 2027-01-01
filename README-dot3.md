@@ -593,3 +593,89 @@ trong `tourRow()`, 1 dòng `planRefreshLang()` khi đổi ngôn ngữ,
   (phụ thuộc trình duyệt), GPS đỗ xe và FPS mức Nhẹ — cần nghiệm thu
   trên live sau khi Lotus ghép/đẩy. Tuyến tham quan gợi ý vẫn chờ Quy
   chốt thứ tự điểm/thời gian dừng.
+
+
+## Cập nhật v10-2 (01/01/2027): tìm kiếm trên khối tiêu đề + UI gọn
+
+Theo chỉ đạo của Quy ("Chuyển nút tìm kiếm lên khối Đồng Hới 3D",
+"nhanh, tiện lợi, nhưng đơn giản"; Lotus đã sửa trực tiếp trên live
+commit `5add6ff0`) và báo cáo giao diện điện thoại của Lotus (menu
+trái to che bản đồ/nhãn sông, icon thiếu nhãn, pin trung tâm chồng
+nhau). Bản làm việc đồng bộ để các gói sau không hồi quy; không sửa
+dữ liệu địa danh/dịch vụ/nhãn, không đụng nút Chụp ảnh của Phong,
+giữ kéo một ngón di chuyển, định vị/chỉ đường và nội dung địa danh.
+
+- **Tìm kiếm**: nút 🔍 tròn 44px màu nổi nằm trong khối tiêu đề
+  Đồng Hới 3D, một chạm mở bảng tìm kiếm (giữ nguyên tìm không dấu
+  + giọng nói 🎤), đã bỏ khỏi cột menu trái.
+- **Menu trái gọn**: nút 48×44px (vùng chạm vẫn ~44px), icon + nhãn
+  ngắn (Bay/Đi bộ/Nhẹ/Thắp đèn/Đèn/Vị trí/Gần tôi/Dịch vụ/Đã lưu/
+  Về đầu/Giúp), số đèn/đã lưu thành huy hiệu góc nút, nền bán trong
+  suốt, la bàn 40px, cột cuộn được khi màn thấp. Màn hẹp ≤560px mặc
+  định thu gọn (chỉ còn khối tiêu đề + nút ☰ Menu), bấm để hiện;
+  `aria-expanded` cập nhật theo trạng thái.
+- **Chống chồng pin/nhãn** (ưu tiên: địa danh đang mở > đã thắp >
+  thứ tự; địa danh > dịch vụ/đường): pin số chồng nhau trên màn
+  hình thì pin ưu tiên thấp thu nhỏ còn 62% (không biến mất, vùng
+  chạm 44px giữ nguyên); nhãn tên địa danh chống chồng chặt hơn,
+  màn hẹp tối đa 4 nhãn tên (màn rộng 7); nhãn địa lý Sông Nhật
+  Lệ/Biển Nhật Lệ/Bảo Ninh/Đồng Hới nhường nhãn địa danh và nhau;
+  pin dịch vụ co theo mức phóng (xa nhỏ + mờ hơn, gần to lại);
+  nhãn đường nhường cả pin số địa danh, màn hẹp tối đa 6 nhãn
+  đường (màn rộng 10). Code trong khối `[UI gọn]`/ghi chú cùng nhãn
+  để Lotus ghép với đồ họa của Phong.
+- Tăng phiên bản đệm mạng yếu lên `v10-2` ở cả `DH3D_CACHE_VERSION`
+  (index.html) và `CACHE_VERSION` (sw.js).
+- Test v10-2: `node tools/validate-landmarks.mjs` đạt schema v2
+  (đúng 10 cảnh báo nguồn trống); `node --check` module script và
+  `sw.js` đạt; harness UI 32/32 PASS (nút tìm kiếm trong khối tiêu
+  đề, không còn trong menu trái, 44px, một chạm mở tìm kiếm, giữ
+  giọng nói; nhãn menu đủ; nút 48×44px bán trong suốt cuộn được;
+  màn 390px mặc định thu gọn, màn rộng hiện; giới hạn nhãn tên/
+  đường màn hẹp 4/6 so với màn rộng 7/10; pin chồng thu nhỏ không
+  ẩn; nhãn địa lý/đường nhường địa danh; pin dịch vụ co theo zoom;
+  phiên bản đệm khớp `v10-2`). Chưa thử cảm giác thật trên điện
+  thoại trong môi trường này — cần nghiệm thu trên live sau khi
+  Lotus ghép/đẩy, nhất là cụm pin trung tâm và menu khi mở.
+
+
+## Cập nhật v10-3 (01/01/2027): khối tiêu đề tìm kiếm + phương tiện
+
+Theo chỉ đạo bổ sung của Quy cho khối tiêu đề Đồng Hới 3D (Lotus đã
+sửa trực tiếp trong bản ghép đang chờ đẩy live; bản làm việc đồng bộ
+để các gói sau giữ nguyên, không hồi quy):
+
+- **Khối tiêu đề**: bỏ dòng chữ nhỏ dưới tên "Đồng Hới 3D", thay bằng
+  ô nhập "Tìm kiếm", ô chọn phương tiện Đi bộ/Xe máy/Ô tô và nút 🔍
+  tròn 44px. Gõ ở ô trên cùng đồng bộ hai chiều với ô trong bảng tìm
+  kiếm, mở kết quả ngay mà không cướp tiêu điểm; Enter hoặc 🔍 mở
+  bảng; tìm không dấu VI/EN như cũ, giọng nói 🎤 trong bảng vẫn giữ
+  và điền cả hai ô. Tìm kiếm không nằm ở cột menu trái; menu gọn,
+  kéo một ngón, lớp dịch vụ và nội dung địa danh giữ nguyên.
+- **Phương tiện đồng bộ hai chiều** giữa khối tiêu đề, bảng chỉ đường
+  đơn và chỉ đường nhiều điểm dừng (thêm nút Ô tô ở cả hai bảng);
+  lựa chọn lưu `localStorage` trên máy
+  (`dong-hoi-3d:transport:v1`), mở lại trang giữ nguyên.
+- **Ô tô**: OSRM profile `driving` (như xe máy), Google Maps
+  `travelmode=driving`; đi bộ dùng profile `foot` /
+  `travelmode=walking`. Thời gian tự ước tính và ghi rõ "ước tính":
+  đi bộ ~5 km/giờ, xe máy ~25 km/giờ, ô tô ~38 km/giờ. Riêng tư giữ
+  nguyên: tọa độ chỉ gửi OSRM khi bấm Chỉ đường.
+- Tăng phiên bản đệm mạng yếu lên `v10-3` ở cả `DH3D_CACHE_VERSION`
+  (index.html) và `CACHE_VERSION` (sw.js) — giữ khớp khi ghép.
+- Test v10-3: `node tools/validate-landmarks.mjs` đạt schema v2
+  (đúng 10 cảnh báo nguồn trống); `node --check` module script và
+  `sw.js` đạt; harness Node (DOM/Three/Geolocation/fetch giả lập, dữ
+  liệu thật) **27/27 PASS**: không còn dòng chữ nhỏ, ô nhập
+  "Tìm kiếm" + 3 phương tiện trong khối tiêu đề, tìm kiếm không ở
+  menu trái; gõ "me suot"/Enter "quang binh" ở ô trên cùng tìm đúng
+  địa danh không dấu, mở bảng kết quả, không cướp tiêu điểm; khôi
+  phục ô tô đã lưu vào cả ba nơi; đổi phương tiện ở khối tiêu đề /
+  bảng chỉ đường / nhiều điểm dừng đồng bộ hai chiều và lưu lại;
+  ô tô profile driving + tốc độ ước tính 38 km/giờ, Google Maps
+  driving (đi bộ: foot/walking, 5 km/giờ; xe máy 25 km/giờ); chỉ
+  đường đơn và nhiều điểm dừng bằng ô tô gọi OSRM driving, thông tin
+  tuyến ghi "Ô tô … (ước tính)". Chưa thử cảm giác khối tiêu đề trên
+  điện thoại thật trong môi trường này — cần nghiệm thu trên live
+  sau khi Lotus ghép/đẩy, nhất là bề ngang ô nhập + ô chọn phương
+  tiện trên màn hẹp.
