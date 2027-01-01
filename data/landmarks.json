@@ -1,11 +1,20 @@
 {
   "project": "dong-hoi-3d",
-  "schema_version": 1,
+  "schema_version": 2,
   "note": "Dữ liệu sổ tay song ngữ đợt 3. Tọa độ kiểm chứng từ OpenStreetMap (ODbL) ngày 30/12/2026; điểm dạng vùng dùng điểm neo đại diện và ghi position_status=approx. Mô tả/nguồn giới thiệu chờ bản dữ liệu chốt từ đầu mối nội dung.",
+  "regions": [
+    {
+      "id": "nhat-le-core",
+      "name_vi": "Khu lõi Nhật Lệ",
+      "name_en": "Nhat Le Core",
+      "order": 1
+    }
+  ],
   "landmarks": [
     {
       "id": "quang-binh-quan",
       "order": 1,
+      "region_id": "nhat-le-core",
       "name_vi": "Quảng Bình Quan",
       "name_en": "Quang Binh Gate",
       "lat": 17.463337,
@@ -16,6 +25,7 @@
       "summary_en": "",
       "sources": [],
       "passport_stamp": true,
+      "collectible": true,
       "model": {
         "type": "gate",
         "rotation_deg": 0,
@@ -29,6 +39,7 @@
     {
       "id": "thanh-co-dong-hoi",
       "order": 2,
+      "region_id": "nhat-le-core",
       "name_vi": "Thành cổ Đồng Hới",
       "name_en": "Dong Hoi Citadel",
       "lat": 17.468052,
@@ -40,6 +51,7 @@
       "summary_en": "",
       "sources": [],
       "passport_stamp": true,
+      "collectible": true,
       "model": {
         "type": "citadel",
         "rotation_deg": 0,
@@ -53,6 +65,7 @@
     {
       "id": "thap-chuong-tam-toa",
       "order": 3,
+      "region_id": "nhat-le-core",
       "name_vi": "Tháp chuông nhà thờ Tam Tòa",
       "name_en": "Tam Toa Church Bell Tower",
       "lat": 17.475001,
@@ -63,6 +76,7 @@
       "summary_en": "",
       "sources": [],
       "passport_stamp": true,
+      "collectible": true,
       "model": {
         "type": "bell_tower",
         "rotation_deg": 0,
@@ -76,6 +90,7 @@
     {
       "id": "tuong-me-suot",
       "order": 4,
+      "region_id": "nhat-le-core",
       "name_vi": "Tượng mẹ Suốt",
       "name_en": "Mother Suot Monument",
       "lat": 17.465459,
@@ -86,6 +101,7 @@
       "summary_en": "",
       "sources": [],
       "passport_stamp": true,
+      "collectible": true,
       "model": {
         "type": "statue",
         "rotation_deg": 0,
@@ -99,6 +115,7 @@
     {
       "id": "bo-ke-nhat-le",
       "order": 5,
+      "region_id": "nhat-le-core",
       "name_vi": "Bờ kè sông Nhật Lệ",
       "name_en": "Nhat Le River Embankment",
       "lat": 17.466912,
@@ -110,6 +127,7 @@
       "summary_en": "",
       "sources": [],
       "passport_stamp": true,
+      "collectible": true,
       "model": {
         "type": "embankment",
         "rotation_deg": 0,
@@ -123,6 +141,7 @@
     {
       "id": "cau-nhat-le",
       "order": 6,
+      "region_id": "nhat-le-core",
       "name_vi": "Cầu Nhật Lệ",
       "name_en": "Nhat Le Bridge",
       "lat": 17.472365,
@@ -133,6 +152,7 @@
       "summary_en": "",
       "sources": [],
       "passport_stamp": true,
+      "collectible": true,
       "model": {
         "type": "bridge",
         "rotation_deg": 0,
@@ -146,6 +166,7 @@
     {
       "id": "bien-nhat-le",
       "order": 7,
+      "region_id": "nhat-le-core",
       "name_vi": "Biển Nhật Lệ",
       "name_en": "Nhat Le Beach",
       "lat": 17.491054,
@@ -157,6 +178,7 @@
       "summary_en": "",
       "sources": [],
       "passport_stamp": true,
+      "collectible": true,
       "model": {
         "type": "beach",
         "rotation_deg": 0,
@@ -170,6 +192,7 @@
     {
       "id": "cho-dong-hoi",
       "order": 8,
+      "region_id": "nhat-le-core",
       "name_vi": "Chợ Đồng Hới",
       "name_en": "Dong Hoi Market",
       "lat": 17.46404,
@@ -180,6 +203,7 @@
       "summary_en": "",
       "sources": [],
       "passport_stamp": true,
+      "collectible": true,
       "model": {
         "type": "market",
         "rotation_deg": 0,
@@ -193,6 +217,7 @@
     {
       "id": "con-cat-bao-ninh",
       "order": 9,
+      "region_id": "nhat-le-core",
       "name_vi": "Cồn cát Bảo Ninh",
       "name_en": "Bao Ninh Sand Dunes",
       "lat": 17.484192,
@@ -204,6 +229,7 @@
       "summary_en": "",
       "sources": [],
       "passport_stamp": true,
+      "collectible": true,
       "model": {
         "type": "dune",
         "rotation_deg": 0,
@@ -217,6 +243,7 @@
     {
       "id": "lang-chai-my-canh",
       "order": 10,
+      "region_id": "nhat-le-core",
       "name_vi": "Làng chài Mỹ Cảnh",
       "name_en": "My Canh Fishing Village",
       "lat": 17.475837,
@@ -228,6 +255,7 @@
       "summary_en": "",
       "sources": [],
       "passport_stamp": true,
+      "collectible": true,
       "model": {
         "type": "fishing_village",
         "rotation_deg": 0,

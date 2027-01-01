@@ -1,5 +1,7 @@
 #!/usr/bin/env node
-// Kiểm tra schema v1 của data/landmarks.json — không cần thư viện ngoài.
+// Kiểm tra schema v1/v2 của data/landmarks.json — không cần thư viện ngoài.
+// v2 (Thắp sáng di sản): thêm mảng regions, region_id, collectible;
+// v1 vẫn được chấp nhận để tương thích ngược.
 // Cách chạy: node tools/validate-landmarks.mjs [đường-dẫn-file]
 import { readFileSync } from 'node:fs';
 
@@ -13,7 +15,26 @@ try { data = JSON.parse(readFileSync(path, 'utf8')); }
 catch (e) { console.error('Không đọc/parse được JSON:', e.message); process.exit(1); }
 
 if (data.project !== 'dong-hoi-3d') err('project phải là "dong-hoi-3d"');
-if (data.schema_version !== 1) err('schema_version phải là 1');
+if (data.schema_version !== 1 && data.schema_version !== 2)
+  err('schema_version phải là 1 hoặc 2');
+const regionIds = new Set();
+if (data.schema_version === 2) {
+  if (!Array.isArray(data.regions) || !data.regions.length)
+    err('schema v2: regions phải là mảng không rỗng');
+  else {
+    const regionOrders = new Set();
+    for (const r of data.regions) {
+      const tag = r && r.id ? `region ${r.id}` : 'region (thiếu id)';
+      if (!r || typeof r !== 'object') { err(`${tag}: không phải đối tượng`); continue; }
+      if (typeof r.id !== 'string' || !/^[a-z0-9-]+$/.test(r.id)) err(`${tag}: id không hợp lệ`);
+      if (regionIds.has(r.id)) err(`${tag}: id trùng`); regionIds.add(r.id);
+      if (typeof r.name_vi !== 'string' || !r.name_vi) err(`${tag}: name_vi phải là chuỗi không trống`);
+      if (typeof r.name_en !== 'string' || !r.name_en) warn(`${tag}: name_en trống`);
+      if (!Number.isInteger(r.order) || r.order < 1) err(`${tag}: order phải là số nguyên dương`);
+      if (regionOrders.has(r.order)) err(`${tag}: order ${r.order} trùng`); regionOrders.add(r.order);
+    }
+  }
+} else if ('regions' in data) warn('schema v1 nhưng có regions (bỏ qua khi chạy v1)');
 if (!Array.isArray(data.landmarks)) { err('landmarks phải là mảng'); finish(); }
 if (data.landmarks.length !== 10) err(`landmarks phải có đúng 10 điểm, hiện có ${data.landmarks.length}`);
 
@@ -49,7 +70,21 @@ for (const lm of data.landmarks) {
   if ('position_accuracy_m' in lm &&
       (typeof lm.position_accuracy_m !== 'number' || lm.position_accuracy_m <= 0))
     err(`${tag}: position_accuracy_m phải là số dương`);
-  if (typeof lm.passport_stamp !== 'boolean') err(`${tag}: passport_stamp phải là boolean`);
+  if ('passport_stamp' in lm && typeof lm.passport_stamp !== 'boolean')
+    err(`${tag}: passport_stamp phải là boolean`);
+  if (data.schema_version === 2) {
+    if (typeof lm.region_id !== 'string' || !regionIds.has(lm.region_id))
+      err(`${tag}: region_id phải trỏ tới một region trong regions`);
+    if (typeof lm.collectible !== 'boolean') err(`${tag}: collectible phải là boolean`);
+    if ('passport_stamp' in lm && lm.collectible !== lm.passport_stamp)
+      warn(`${tag}: collectible khác passport_stamp (bí danh tương thích)`);
+  } else {
+    if (typeof lm.passport_stamp !== 'boolean') err(`${tag}: passport_stamp phải là boolean`);
+    if ('region_id' in lm || 'collectible' in lm)
+      warn(`${tag}: schema v1 nhưng có region_id/collectible`);
+  }
+  if ('group_order' in lm && (!Number.isInteger(lm.group_order) || lm.group_order < 1))
+    err(`${tag}: group_order phải là số nguyên dương`);
   if (!Array.isArray(lm.sources)) err(`${tag}: sources phải là mảng (rỗng [] khi chưa có)`);
   else {
     if (!lm.sources.length) warn(`${tag}: sources trống, thẻ sẽ hiện trạng thái đang cập nhật`);
@@ -82,6 +117,8 @@ function finish() {
     console.error(`\nKhông đạt: ${errors.length} lỗi, ${warnings.length} cảnh báo.`);
     process.exit(1);
   }
-  console.log(`Đạt schema v1: 10 địa danh, order 1–10, ${warnings.length} cảnh báo.`);
+  console.log(`Đạt schema v${data.schema_version}: ${data.landmarks.length} địa danh` +
+      (data.schema_version === 2 ? `, ${regionIds.size} vùng` : '') +
+      `, order 1–10, ${warnings.length} cảnh báo.`);
 }
 finish();
