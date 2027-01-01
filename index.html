@@ -13,7 +13,8 @@
  .bar button small{font-size:10px;font-weight:700;line-height:1}
  .bar.hidden{display:none}
  #menuToggle{position:fixed;left:10px;top:64px;z-index:6;width:50px;height:50px;padding:0;border-radius:50%;font-size:22px}
- .title{position:fixed;left:10px;top:10px;z-index:5}
+ .title{position:fixed;left:10px;top:10px;z-index:5;display:flex;align-items:center;gap:10px}
+ #searchBtn{width:44px;height:44px;padding:0;border-radius:50%;font-size:20px;flex:none;background:#0b7ea4;color:#fff}
  .title{background:rgba(255,255,255,.92);border-radius:14px;padding:8px 12px;font-weight:700;color:#073b4c;box-shadow:0 2px 10px rgba(0,0,0,.15)}
  .title small{display:block;font-weight:500;color:#3d6b7a}
  button{border:0;border-radius:999px;padding:10px 14px;font-size:15px;background:rgba(255,255,255,.92);color:#073b4c;box-shadow:0 2px 10px rgba(0,0,0,.15);cursor:pointer}
@@ -108,7 +109,7 @@
 <body>
 <canvas id="c"></canvas>
 <div id="msg">Đang tải Đồng Hới 3D…</div>
-<div class="title">Đồng Hới 3D <small>10 địa danh + Thắp sáng di sản · tên tạm</small></div>
+<div class="title"><span>Đồng Hới 3D <small>10 địa danh + Thắp sáng di sản · tên tạm</small></span><button id="searchBtn" title="Tìm kiếm" aria-label="Tìm kiếm">🔍</button></div>
 <button id="menuToggle" title="Ẩn/hiện menu" aria-label="Ẩn/hiện menu">☰</button>
 <div class="bar" id="menuBar">
  <button id="fly" class="on" title="Bay" aria-label="Bay">🕊️</button>
@@ -120,7 +121,6 @@
  <!-- [Định vị/Chỉ đường] nút vị trí của tôi -->
  <button id="locateBtn" title="Vị trí của tôi" aria-label="Vị trí của tôi">◎</button>
  <!-- [Du lịch: tìm kiếm/gần tôi/chia sẻ] nút tìm kiếm / gần tôi -->
- <button id="searchBtn" title="Tìm kiếm" aria-label="Tìm kiếm">🔍</button>
  <button id="nearBtn" title="Gần tôi" aria-label="Gần tôi">📍</button>
  <!-- [Dịch vụ OSM] nút lớp dịch vụ nhà nghỉ/quán ăn/tiện ích -->
  <button id="svcBtn" title="Nhà nghỉ, quán ăn, tiện ích" aria-label="Dịch vụ">🏨</button>
