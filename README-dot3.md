@@ -3,10 +3,20 @@
 Ngày bàn giao: 30/12/2026; cập nhật điểm neo 31/12/2026 (Quy duyệt cả hai
 điểm neo bờ kè/Mỹ Cảnh như đề xuất); cập nhật “Thắp sáng di sản”
 31/12/2026 (Quy chốt: “Chọn Thắp sáng di sản, giao Quang làm”, thay sổ
-thông hành đóng dấu). Phía thực hiện: Quang Cường (kỹ thuật/code đợt 3).
-Trạng thái: gói v3 đã được Lotus đẩy lên live xem trước theo yêu cầu của
-Quy; gói Thắp sáng di sản này bàn giao qua Lotus kiểm tra, chưa tự đẩy
-live, chưa nghiệm thu cuối.
+thông hành đóng dấu); cập nhật đồ họa v5 01/01/2027 (Quy dặn làm theo
+kế hoạch, đặc biệt phần đồ họa — nghiệm thu đợt 3 trước đợt 4 chụp
+ảnh/ngày-đêm); cập nhật định vị/chỉ đường 01/01/2027 (Quy nêu: “Hiện
+chưa có phần định vị, chỉ đường”; Lotus giao phía Quang, ngoài đồ họa);
+cập nhật du lịch v7 01/01/2027 (Quy nhấn mạnh: “Mục tiêu chính dự án là
+Du lịch, nên phải có định vị, chỉ đường, ....”; Lotus giao gói đầu:
+tìm kiếm + điểm gần tôi + chia sẻ điểm hẹn).
+Phía thực hiện: Quang Cường (kỹ thuật/code đợt 3).
+Trạng thái: gói v4 Thắp sáng di sản đã được Lotus đẩy lên live xem trước
+theo yêu cầu của Quy; đồ họa v5 là bản tham khảo (phần code đồ họa đã
+chuyển sang phía Thanh Phong/Phong, Lotus nhận từ Phong, ghép và nghiệm
+thu); gói định vị/chỉ đường v6 và gói du lịch v7 này bàn giao qua Lotus
+để ghép với phần đồ họa của Phong và nghiệm thu, chưa tự đẩy live, chưa
+nghiệm thu cuối.
 
 ## Gốc và file thay đổi
 
@@ -79,6 +89,85 @@ nguyên khóa cũ để di trú, xem mục dưới), không ảnh hưởng dữ 
   và riêng phần địa danh.
 - Không thêm thư viện/texture/font; không bật đổ bóng ở cả 3 mức; mức Nhẹ
   giữ nguyên 380 nhà, 220 cây như đợt 2.
+- **Đồ họa v5 (01/01/2027)** — địa danh nhận diện không cần nhãn số:
+  Quảng Bình Quan cổng gạch vòm cửa mái ngói hai tầng + cờ; Thành cổ
+  tường thành lỗ châu mai, tháp góc, kỳ đài cắm cờ; tháp chuông Tam Tòa
+  cao hơn, ô chuông bốn mặt, mặt đồng hồ, thánh giá vàng; tượng mẹ Suốt
+  bệ bậc thang, mái chèo, bảng tưởng niệm; bờ kè bậc thang xuống nước,
+  lan can hai tầng, ghế đá; cầu Nhật Lệ thêm trụ tháp + dây văng vàng;
+  biển Nhật Lệ ô che nắng, chòi cứu hộ cắm cờ, lưới bóng chuyền; chợ
+  Đồng Hới biển hiệu, mái hiên + sạp hàng nhiều màu; cồn cát Bảo Ninh
+  sóng cát nhiều lớp, cỏ, hàng rào gỗ; làng chài Mỹ Cảnh thuyền cột
+  buồm + lưới phơi. Vẫn low-poly, mỗi địa danh 1 mesh gộp.
+- Nhãn/pin/đèn v5: nhãn tên địa danh (VI/EN theo ngôn ngữ thẻ) hiện ở
+  mức phóng trung bình, mờ dần khi xa (đầy ở <850 m, ẩn >1750 m), chống
+  chồng chữ ở cụm trung tâm theo ưu tiên (điểm đang mở > đã thắp > thứ
+  tự); pin số luôn hiện, co giãn kẹp 20–66 m theo khoảng cách nên phóng
+  xa không biến mất, pin đổi màu cam khi đã thắp/xanh khi chưa; đầu đèn
+  chưa thắp xám tối nhỏ hơn, đã thắp vàng ấm lớn hơn + quầng sáng, phân
+  biệt rõ cả ban ngày.
+- **Định vị/chỉ đường (01/01/2027)** — nút “◎ Vị trí của tôi”: chỉ xin
+  quyền Geolocation khi người dùng bấm, chấm xanh + vòng độ chính xác
+  trên bản đồ, bay về vị trí hiện tại, theo dõi vị trí chỉ khi đang bật
+  (bấm lại để tắt, dừng `watchPosition`); từ chối quyền/không có
+  GPS/quá hạn hiện thông báo tiếng Việt (EN theo ngôn ngữ thẻ). Định vị
+  trình duyệt chỉ chạy trên HTTPS (GitHub Pages đạt) hoặc localhost.
+  Thẻ địa danh có nút “Chỉ đường”: bảng chỉ đường vẽ tuyến trong bản đồ
+  từ OSRM công khai (`router.project-osrm.org`, profile `foot` đi bộ /
+  `driving` xe máy), chỉ lấy hình học + khoảng cách, thời gian tự ước
+  tính đi bộ ~5 km/giờ, xe máy ~25 km/giờ và ghi rõ “ước tính”; chuyển
+  chế độ đi bộ/xe máy tính lại tuyến; nút “Mở Google Maps” luôn có để
+  dẫn đường thật; nút xóa tuyến. OSRM lỗi/mất mạng/quá hạn 6 giây thì
+  vẽ tuyến thẳng ghi rõ “khoảng cách chim bay, ước tính”, không bịa
+  tuyến qua sông. Chưa có vị trí mà bấm Chỉ đường thì xin quyền ngay
+  lúc đó; bị từ chối vẫn còn nút Google Maps không điểm đầu.
+- **Riêng tư vị trí**: vị trí người dùng chỉ ở trong bộ nhớ trang, không
+  lưu `localStorage`, không gửi đi đâu khi định vị thường. Chỉ khi
+  người dùng bấm “Chỉ đường” tọa độ điểm đầu/cuối mới gửi tới OSRM để
+  tính tuyến — giao diện ghi rõ điều này ngay tại thẻ địa danh và bảng
+  chỉ đường. Không khóa API, không dữ liệu cá nhân vào repo.
+- **Du lịch v7: tìm kiếm / gần tôi / chia sẻ điểm hẹn (01/01/2027)** —
+  nút “🔍 Tìm kiếm”: ô tìm địa danh theo tên VI/EN **không dấu**
+  (chuẩn hóa NFD, bỏ dấu tổ hợp, đ→d; gõ “me suot”, “quang binh” hay
+  “market” đều ra), danh sách kết quả kèm khoảng cách nếu đã định vị,
+  bấm kết quả bay tới + mở thẻ, mỗi dòng có nút “Chỉ đường” dùng lại
+  khối định vị/chỉ đường v6. Nút “📍 Gần tôi”: danh sách địa danh sắp
+  theo khoảng cách chim bay từ vị trí hiện tại (m/km), bấm bay tới/mở
+  thẻ hoặc chỉ đường từng điểm; chưa định vị thì hiện hướng dẫn + nút
+  bật “Vị trí của tôi”; khoảng cách cập nhật khi vị trí đổi (kiểm tra
+  3 giây/lần khi bảng đang mở). Thẻ địa danh có nút “Chia sẻ điểm hẹn”:
+  tạo link `#meet=<id>&lat=…&lon=…&name=…` chỉ chứa id/tọa độ/tên địa
+  danh, **không chứa vị trí người dùng**; dùng Web Share API, dự phòng
+  sao chép link vào clipboard kèm thông báo. Mở link điểm hẹn: bay tới
+  điểm, hiện mốc hẹn (sprite pin đỏ + tên, 1 draw call) và mở thẻ; chỉ
+  nhận id địa danh đã biết hoặc tọa độ trong khung dữ liệu đợt 2
+  (lat 17.455–17.505, lon 106.590–106.660), tên cắt 80 ký tự và chỉ
+  hiển thị bằng `textContent`/canvas. Không chia sẻ vị trí trực tiếp ở
+  giai đoạn này. Giao diện VI/EN theo ngôn ngữ thẻ.
+- **Ghi chú ghép v7 cho Lotus/Phong**: toàn bộ code du lịch nằm trong
+  khối JS đánh dấu `// ===== [Du lịch: tìm kiếm/gần tôi/chia sẻ] =====`
+  … `// ===== [/Du lịch: tìm kiếm/gần tôi/chia sẻ] =====` trong
+  `index.html`, cộng CSS/nút/bảng HTML cùng nhãn, 3 dòng gọi
+  `tourOnLandmarks()`/`tourRefreshLang()` và 1 dòng debug `tour draws`.
+  Khối này dùng lại trạng thái vị trí/chỉ đường của khối
+  `[Định vị/Chỉ đường]` (`navPos`, `navEnsureLocation`,
+  `navOpenDirections`, `navHaversineM`, `navFmtDist`); không sửa code
+  mô hình/nhãn địa danh (đồ họa của Phong), không sửa
+  `data/landmarks.json`. Móc kiểm tra: `window.__dh3dTour`.
+- **Ghi chú ghép cho Lotus/Phong**: toàn bộ code định vị/chỉ đường nằm
+  trong khối JS đánh dấu `// ===== [Định vị/Chỉ đường] =====` …
+  `// ===== [/Định vị/Chỉ đường] =====` trong `index.html`, cộng CSS/nút/
+  bảng HTML cùng nhãn `[Định vị/Chỉ đường]`, 2 dòng gọi
+  `navRefreshLang()` trong `openCard`/đổi ngôn ngữ thẻ, 1 dòng debug
+  `nav draws`, và sửa câu credit dưới trang. Không sửa code mô hình/nhãn
+  địa danh (đồ họa của Phong), không sửa `data/landmarks.json`.
+  Móc kiểm tra: `window.__dh3dNav` (trạng thái, URL Google Maps, hàm
+  ước tính) phục vụ harness/gỡ lỗi.
+- Định hướng cảnh v5: la bàn chữ Bắc quay theo hướng máy quay, nút
+  “⌂ Góc nhìn đầu” về đúng khung mở đầu, nhãn địa lý Đồng Hới / Sông
+  Nhật Lệ / Bảo Ninh / Biển Nhật Lệ (mờ khi gần, rõ khi xa), hướng dẫn
+  lần đầu mở tự động và mở lại bằng nút “?”, cần gạt có nhãn “Cần gạt di
+  chuyển” và chỉ hiện ở chế độ Đi bộ.
 
 ## Hệ tọa độ — lưu ý quan trọng
 
@@ -93,12 +182,22 @@ về cửa sông z ≈ 0). Hàm đổi trong code vì vậy là
 
 ## Ngân sách hiệu năng mức Nhẹ
 
-- Địa danh + nhãn + bờ kè bối cảnh + đèn Thắp sáng di sản: 24 draw call
-  (10 mesh địa danh + 1 mesh bờ kè bối cảnh + 10 sprite nhãn + 3 lớp đèn
-  instanced/gộp), khoảng 7.284 tam giác (6.964 của v3 theo bộ đếm trong
-  code + khoảng 320 tam giác đèn: 10 × (thân trụ 12 + đầu đèn 20)), dưới
-  ngân sách đã duyệt khoảng 60 draw call / 30.000 tam giác. Thêm vùng/điểm
-  mới không thêm draw call đèn (instanced).
+- Địa danh + nhãn + bờ kè bối cảnh + đèn Thắp sáng di sản: v4 là 24 draw
+  call / khoảng 7.284 tam giác; **v5 là 38 draw call** (24 của v4 + 10
+  sprite nhãn tên + 4 sprite nhãn địa lý), khoảng **10.404 tam giác**
+  theo bộ đếm trong code (mô hình địa danh chi tiết hơn), vẫn dưới ngân
+  sách đã duyệt khoảng 60 draw call / 30.000 tam giác. Định vị/chỉ
+  đường cộng tối đa **5 draw call** khi hiện đủ (chấm xanh + vòng độ
+  chính xác + dải tuyến + 2 mốc đầu/cuối; ẩn khi chưa bật/chưa chỉ
+  đường) và khoảng vài trăm tam giác tùy số điểm tuyến OSRM, tổng tối
+  đa khoảng **43 draw call / ~10.900 tam giác**, vẫn dưới ngân sách.
+  Du lịch v7 cộng tối đa **1 draw call** (sprite mốc điểm hẹn, chỉ khi
+  mở link điểm hẹn; tìm kiếm/gần tôi/chia sẻ là giao diện HTML, không
+  draw call 3D) → tổng tối đa khoảng **44 draw call / ~10.900 tam
+  giác**, vẫn dưới ngân sách Nhẹ.
+  Nhãn tên ẩn khi
+  phóng xa nên draw call thực tế khi nhìn toàn cảnh thấp hơn. Thêm
+  vùng/điểm mới không thêm draw call đèn (instanced).
 - Cách đo: biến đếm cộng dồn khi gộp geometry trong `Parts.build()` và số
   mesh/sprite địa danh thêm vào cảnh; đối chiếu trực tiếp bằng
   `renderer.info.render` trong chế độ debug.
@@ -119,7 +218,7 @@ trỏ đúng vùng, `collectible` boolean; schema v1 vẫn được chấp nhậ
 Kết quả hiện tại: đạt schema v2 (1 vùng), 10 cảnh báo (10 điểm `sources`
 trống chờ đầu mối nội dung; cả 10 điểm đã có tọa độ).
 
-## Nhật ký test (30–31/12/2026)
+## Nhật ký test (30/12/2026–01/01/2027)
 
 Đã kiểm chứng thật:
 
@@ -155,10 +254,65 @@ trống chờ đầu mối nội dung; cả 10 điểm đã có tọa độ).
   dữ liệu v1 (không regions/region_id/collectible) vẫn thắp đèn được;
   debug hiện landmark draws 24, mức Nhẹ 380 nhà.
 
+- [x] Đồ họa v5 01/01/2027: validator đạt schema v2 (1 vùng, 10 cảnh báo
+  `sources` trống — dữ liệu không đổi so với v4); `node --check` module
+  đạt; harness Node (DOM/Three.js giả lập, dữ liệu thật của repo)
+  **25/25 đạt** — dựng đủ 10 địa danh + 4 nhãn địa lý; hướng dẫn lần đầu
+  hiện, đóng thì lưu cờ, nút “?” mở lại; cần gạt ẩn ở Bay/hiện ở Đi bộ;
+  la bàn kim Bắc đúng 0° khi quay mặt bắc và +90° khi quay mặt tây; nút
+  góc nhìn đầu về đúng target/yaw/pitch/dist mở đầu; nhãn tên hiện 7/10
+  ở phóng trung bình sau chống chồng chữ và ẩn hết khi phóng xa nhất
+  trong khi pin số vẫn hiện với cỡ kẹp 20–66 m; mở thẻ thắp đèn đổi
+  trạng thái pin, tiến độ 1/10 rồi 10/10 + hoàng hôn; ca di trú 10 dấu
+  cũ thành 10/10 đèn, lưu trữ v2, pin đã thắp; debug landmark draws 38,
+  tris ~10.404, mức Nhẹ 380 nhà. So sánh tĩnh trước–sau (không có ảnh
+  chụp trong môi trường này): v4 địa danh là khối cơ bản + pin số, không
+  nhãn tên/la bàn/hướng dẫn, cần gạt hiện cả ở Bay; v5 mỗi địa danh có
+  hình dáng/màu đặc trưng riêng (mục Đã làm), nhãn tên + nhãn địa lý,
+  la bàn, nút góc nhìn đầu, hướng dẫn, cần gạt chỉ ở Đi bộ, pin/đèn
+  phân biệt đã/chưa thắp cả ban ngày.
+
+- [x] Định vị/chỉ đường 01/01/2027: validator đạt schema v2 (dữ liệu
+  không đổi, 10 cảnh báo `sources` trống); `node --check` module đạt;
+  harness Node (DOM/Three.js giả lập, Geolocation + fetch OSRM giả lập,
+  dữ liệu thật của repo) **17/17 đạt** — chưa bấm Chỉ đường thì không
+  gọi OSRM kể cả sau khi định vị; cấp quyền thì chấm xanh + vòng độ
+  chính xác hiện; bấm Chỉ đường mới gọi OSRM `foot` đúng tọa độ
+  đầu/cuối, vẽ tuyến, 274 m đi bộ hiện ~3 phút ước tính (không dùng
+  thời gian OSRM trả), hàm ước tính 1 km đi bộ 12 phút/xe máy 2,4 phút;
+  URL Google Maps đúng origin/destination/travelmode; ghi chú riêng tư
+  hiện trong bảng; chuyển xe máy gọi lại profile `driving`; xóa tuyến
+  gỡ mesh; tắt định vị dừng `watchPosition` và ẩn chấm; OSRM lỗi thì
+  tuyến thẳng ghi rõ “khoảng cách chim bay, ước tính” + thông báo; từ
+  chối quyền hiện thông báo tiếng Việt, vẫn có Google Maps không điểm
+  đầu và không gọi OSRM. Draw call định vị/chỉ đường tối đa 5 (tổng
+  ~43), mức Nhẹ giữ 380 nhà. Trước khi code đã thử OSRM thật cặp tượng
+  Mẹ Suốt → chợ Đồng Hới: tuyến theo đường Quách Xuân Kỳ/Hương Giang
+  khoảng 274 m.
+
+- [x] Du lịch v7 01/01/2027: validator đạt schema v2 (dữ liệu không
+  đổi, SHA-256 `landmarks.json` khớp bản v6, 10 cảnh báo `sources`
+  trống); `node --check` module đạt; harness Node (DOM/Three.js giả
+  lập, Geolocation + clipboard giả lập, dữ liệu thật của repo)
+  **20/20 đạt** — tìm không dấu “quang binh” → Quảng Bình Quan, “me
+  suot” → tượng mẹ Suốt, “market” (EN) → chợ Đồng Hới, chuẩn hóa
+  “Đồng Hới” → “dong hoi”, truy vấn trống hiện đủ 10 điểm; chưa định
+  vị thì danh sách gần tôi trống kèm hướng dẫn bật vị trí; vị trí giả
+  lập tại tượng mẹ Suốt thì gần tôi xếp tượng đầu tiên (~0 m), thứ tự
+  tăng dần, chợ Đồng Hới ~158 m chim bay; link chia sẻ điểm hẹn chợ
+  chứa `meet=cho-dong-hoi` và **không chứa tọa độ vị trí người dùng**,
+  dự phòng clipboard ghi đúng link; mở link điểm hẹn bay tới chợ, hiện
+  mốc hẹn (1 draw call) và mở thẻ; link điểm hẹn không hợp lệ/ngoài
+  khung bị từ chối; bảng tìm kiếm lọc còn 1 dòng, bảng gần tôi đủ 10
+  dòng; không gọi OSRM trong suốt quá trình tìm/gần/chia sẻ (OSRM vẫn
+  chỉ gọi khi bấm Chỉ đường như v6).
+
 Chưa kiểm chứng được trong môi trường làm việc này:
 
-- [ ] Hình ảnh thật trên trình duyệt (Chromium headless bị chặn bởi chính
-  sách WebGL của môi trường; chưa chụp được ảnh desktop/mobile).
+- [ ] Hình ảnh thật trên trình duyệt (môi trường này không có trình
+  duyệt/WebGL; chưa chụp được ảnh/video trước–sau desktop/mobile cho v5 —
+  cần Lotus/Quy chụp khi duyệt hình: toàn cảnh, cụm trung tâm có nhãn
+  tên, một địa danh cận cảnh, đèn chưa/đã thắp ban ngày, hoàng hôn).
 - [ ] FPS/độ mượt và thời gian tải trên điện thoại thật ở mức Nhẹ.
 - [ ] Cảm giác đi bộ quanh địa danh, chạm mở thẻ trên thiết bị cảm ứng thật.
 - [ ] Thắp đèn 10/10, hiệu ứng hoàng hôn và giữ tiến độ sau khi tải lại
@@ -182,3 +336,17 @@ Chưa kiểm chứng được trong môi trường làm việc này:
   cảnh hay bổ sung nhà/đường khu nam cho đợt 3.
 - Trang vẫn phụ thuộc CDN Three.js (jsDelivr) như đợt 2; mất mạng lần đầu
   tải sẽ hiện thông báo lỗi CDN.
+- Chỉ đường trong bản đồ dùng máy chủ OSRM demo công khai
+  (`router.project-osrm.org`): dùng công bằng, không cam kết ổn định/tải
+  lớn; lỗi/quá hạn đã có tuyến thẳng ước tính + Google Maps dự phòng.
+  Lâu dài nên cân nhắc máy chủ tuyến riêng nếu lượng người dùng tăng.
+- GPS thật, cảm giác dùng nút định vị/chỉ đường và FPS trên điện thoại
+  thật chưa thử (cần HTTPS + máy thật); ảnh/video kiểm tra định vị/tuyến
+  chưa chụp trong môi trường này.
+- Gói tiếp theo theo thứ tự đã thống nhất với Lotus: **mạng yếu** bằng
+  bộ nhớ đệm (Service Worker) — kiểm tra kỹ tránh kẹt bản cũ, thông báo
+  rõ khi dùng bản đệm. **Tuyến tham quan gợi ý 1 giờ/nửa ngày** chờ Quy
+  chốt thứ tự điểm/thời gian dừng. **Điểm dịch vụ** (ăn uống, bãi xe,
+  nhà vệ sinh, trạm y tế…) chờ dữ liệu kiểm chứng (tên/tọa độ/loại/số
+  điện thoại/giờ mở cửa có nguồn), không bịa số điện thoại/giờ. Chia sẻ
+  vị trí trực tiếp không làm ở giai đoạn này (riêng tư/máy chủ).
