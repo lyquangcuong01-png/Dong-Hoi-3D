@@ -1,0 +1,1 @@
+{"name": "dong-hoi-3d", "private": true, "scripts": {"test": "node --test \"tests/*.test.mjs\"", "validate": "node tools/validate-landmarks.mjs"}, "type": "module"}

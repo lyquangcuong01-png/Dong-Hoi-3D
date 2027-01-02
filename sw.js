@@ -9,7 +9,7 @@
 //   tải mạng lần đầu; lỗi đệm CDN không làm hỏng trang.
 // - Mọi yêu cầu khác (OSRM, Google Maps...): đi thẳng mạng, không đệm
 //   (vị trí người dùng không bao giờ vào bộ nhớ đệm).
-const CACHE_VERSION = 'v10-3';
+const CACHE_VERSION = 'v10-4';
 const CACHE_NAME = 'dong-hoi-3d-' + CACHE_VERSION;
 const PRECACHE = [
   './',
@@ -18,7 +18,15 @@ const PRECACHE = [
   'data/geo-batch2.json',
   'data/landmarks.json',
   'data/services.json',
-  'data/labels.json'
+  'data/labels.json',
+  'js/config.mjs',
+  'js/search-core.mjs',
+  'js/quality.mjs',
+  'js/controls-core.mjs',
+  'js/panel-manager.mjs',
+  'js/model-registry.mjs',
+  'js/storage.mjs',
+  'js/routing-core.mjs'
 ];
 const CDN_URLS = [
   'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js'

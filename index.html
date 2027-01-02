@@ -217,6 +217,7 @@
  <div id="tourTabs">
   <button id="tourTabSearch" class="on">Tìm kiếm</button>
   <button id="tourTabNear">Gần tôi</button>
+  <button id="tourTabSvc">Dịch vụ</button>
  </div>
  <div id="tourSearchRow">
   <input id="tourSearch" type="search" placeholder="Nhập tên địa danh…" autocomplete="off">
@@ -305,6 +306,19 @@ setTimeout(function(){
 </script>
 <script type="module">
 import * as THREE from 'three';
+// [Mở rộng] module tách dần: cấu hình/lõi thuần trong js/, index.html
+// chỉ còn ghép cảnh + giao diện. Xem docs/ARCHITECTURE.md.
+import {CACHE_VERSION as DH3D_CACHE_VERSION,CENTER,BOUNDS,CORE_BBOX,
+ QUALITY,AUTO_LOW,STORAGE_KEYS,DEFAULT_REGION} from './js/config.mjs';
+import {normText,dedupeSearchResults,serviceListItems} from './js/search-core.mjs';
+import {createAutoQuality,setManualQuality,evaluateAutoQuality,
+ effectiveQuality} from './js/quality.mjs';
+import {isTypingTarget,resetKeys} from './js/controls-core.mjs';
+import {createPanelManager} from './js/panel-manager.mjs';
+import {resolveModelType} from './js/model-registry.mjs';
+import {storageGet,storageSet} from './js/storage.mjs';
+import {transportOf,estimateMinutes,osrmUrl,gmapsUrl} from './js/routing-core.mjs';
+const panels=createPanelManager();
 const canvas=document.getElementById('c');
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true});
 const scene=new THREE.Scene();
@@ -314,11 +328,11 @@ const camera=new THREE.PerspectiveCamera(58,1,0.5,12000);
 const hemi=new THREE.HemisphereLight(0xffffff,0x8fbf7a,1.15); scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xfff2d8,2.0); sun.position.set(900,1400,500); scene.add(sun);
 
-const QUALITY=[
- {name:'Nhẹ',dpr:1,trees:220,houses:380,shadow:false},
- {name:'Cân bằng',dpr:1.5,trees:650,houses:700,shadow:false},
- {name:'Cao',dpr:2,trees:1400,houses:100000,shadow:false}];
-let qi=matchMedia('(pointer:coarse)').matches?0:1;
+// Mức chất lượng + trần chọn tay: auto-quality chỉ giảm dưới trần này
+// khi FPS thấp kéo dài (js/quality.mjs). Điện thoại mặc định Nhẹ.
+let autoQ=createAutoQuality(matchMedia('(pointer:coarse)').matches?0:1);
+let qi=autoQ.qi; // chỉ số mức hiện tại (-1 = tự giảm dưới Nhẹ)
+const effQ=()=>effectiveQuality(autoQ,QUALITY,AUTO_LOW);
 
 function shapeFrom(pts){const s=new THREE.Shape();pts.forEach((p,i)=>i?s.lineTo(p[0],-p[1]):s.moveTo(p[0],-p[1]));return s;}
 function flat(pts,color,y,opacity=1){
@@ -379,8 +393,7 @@ function makeTrees(n){
 // (kiểm chứng: đường Quách Xuân Kỳ quanh tượng Mẹ Suốt lat 17.465459 nằm ở
 // z≈+2161 trong geo-batch2.json; tim sông chạy từ z lớn ở thượng nguồn về
 // cửa sông z≈0). Vì vậy z=(17.485-lat)*110574 để khớp đường/nhà/sông đợt 2.
-const CENTER={lat:17.485,lon:106.625};
-const BOUNDS={minX:-1900,maxX:1900,minZ:-1700,maxZ:3100};
+// CENTER/BOUNDS: js/config.mjs
 const latLonToXZ=(lat,lon)=>[
  (lon-CENTER.lon)*111320*Math.cos(CENTER.lat*Math.PI/180),
  (CENTER.lat-lat)*110574];
@@ -393,7 +406,7 @@ let landmarkDrawCalls=0, landmarkTriangles=0;
 // Di trú tiến độ: giữ nguyên khóa lưu trữ của sổ thông hành cũ; id đã đóng
 // dấu (v1: stamps) chuyển thẳng thành id đã thắp đèn (v2: lit), không mất
 // tiến độ. Người dùng cũ 10/10 sẽ thấy vùng lõi sáng đủ ngay khi mở trang.
-const PASS_KEY='dong-hoi-3d:passport:v1';
+const PASS_KEY=STORAGE_KEYS.passport;
 let litState={v:2,lit:{}};
 try{
  const raw=localStorage.getItem(PASS_KEY);
@@ -406,7 +419,7 @@ try{
 }catch(e){console.warn('Không đọc được tiến độ thắp đèn, khởi tạo lại.',e);}
 function saveLit(){try{localStorage.setItem(PASS_KEY,JSON.stringify(litState));}catch(e){}}
 const isCollectible=lm=>lm.collectible!==undefined?!!lm.collectible:!!lm.passport_stamp;
-const DEFAULT_REGION={id:'nhat-le-core',name_vi:'Khu lõi Nhật Lệ',name_en:'Nhat Le Core',order:1};
+// DEFAULT_REGION: js/config.mjs
 const regionOf=lm=>lm.region_id||(regions[0]&&regions[0].id)||DEFAULT_REGION.id;
 const regionItems=rid=>landmarks.filter(l=>isCollectible(l)&&regionOf(l)===rid);
 const regionLit=rid=>regionItems(rid).filter(l=>litState.lit[l.id]).length;
@@ -960,7 +973,7 @@ function placeLandmarks(data){
   }
   const [x,z]=latLonToXZ(lm.lat,lm.lon);
   const scale=(lm.model&&lm.model.scale)||1;
-  const mesh=buildModel((lm.model&&lm.model.type)||'generic');
+  const mesh=buildModel(resolveModelType(lm.model&&lm.model.type));
   mesh.position.set(x,1.2,z);
   mesh.rotation.y=-(((lm.model&&lm.model.rotation_deg)||0)*Math.PI/180);
   mesh.scale.setScalar(scale);
@@ -1119,7 +1132,8 @@ document.getElementById('cardLang').onclick=()=>{
 document.getElementById('cardFly').onclick=()=>{if(currentLandmark)flyTo(currentLandmark);};
 const lightPanel=document.getElementById('lightPanel');
 document.getElementById('lightBtn').onclick=()=>{
- lightPanel.style.display=lightPanel.style.display==='block'?'none':'block';
+ if(lightPanel.style.display==='block')panels.close('light');
+ else panels.open('light');
  renderLights();};
 document.getElementById('lightClose').onclick=()=>lightPanel.style.display='none';
 document.getElementById('lightReset').onclick=()=>{
@@ -1143,7 +1157,7 @@ let navPos=null;            // {lat,lon,accuracy,x,z} — chỉ trong bộ nhớ
 let navWatchId=null, navPending=null; // {resolve,reject,fly}
 let navDot=null, navRing=null;        // chấm xanh + vòng độ chính xác
 let routeDest=null;
-const NAV_MODE_KEY='dong-hoi-3d:transport:v1';
+const NAV_MODE_KEY=STORAGE_KEYS.transport;
 const NAV_MODES=['walk','motorbike','car'];
 let routeMode='walk'; // 'walk' | 'motorbike' | 'car'
 try{const savedMode=localStorage.getItem(NAV_MODE_KEY);
@@ -1292,10 +1306,9 @@ function navHaversineM(a,b){
 }
 // Ước tính tự tính: đi bộ ~5 km/giờ, xe máy ~25, ô tô ~38 (ghi rõ
 // “ước tính” trên giao diện; OSRM chỉ lấy hình học + khoảng cách).
-const navSpeedKmh=mode=>mode==='car'?38:mode==='motorbike'?25:5;
-const navEstimateMinutes=(distM,mode)=>
- distM/((navSpeedKmh(mode)*1000)/60);
-const navOsrmProfile=mode=>mode==='walk'?'foot':'driving';
+const navSpeedKmh=mode=>transportOf(mode).speedKmh;
+const navEstimateMinutes=estimateMinutes;
+const navOsrmProfile=mode=>transportOf(mode).osrmProfile;
 function navFmtDist(m){
  return m<1000?Math.round(m)+' m':(m/1000).toFixed(m<10000?1:0)+' km';
 }
@@ -1306,11 +1319,11 @@ function navFmtTime(min){
  return h+' '+t.hour+(r?' '+r+' '+t.min:'');
 }
 function navGmapsUrl(dest,mode,origin){
- const q=new URLSearchParams({api:'1',
-  destination:dest.lat+','+dest.lon,
-  travelmode:mode==='walk'?'walking':'driving'});
- if(origin)q.set('origin',origin.lat+','+origin.lon);
- return 'https://www.google.com/maps/dir/?'+q.toString();
+ if(!origin){const q=new URLSearchParams({api:'1',
+   destination:dest.lat+','+dest.lon,
+   travelmode:transportOf(mode).gmapsMode});
+  return 'https://www.google.com/maps/dir/?'+q.toString();}
+ return gmapsUrl([origin,dest],mode);
 }
 function navUpdateGmaps(){
  if(!routeDest)return;
@@ -1365,10 +1378,7 @@ async function navFetchRoute(){
  const timer=routeAbort?setTimeout(()=>routeAbort.abort(),6000):null;
  try{
   // Chỉ tại đây tọa độ mới rời máy: người dùng đã bấm “Chỉ đường”.
-  const profile=navOsrmProfile(mode);
-  const url='https://router.project-osrm.org/route/v1/'+profile+'/'+
-   origin.lon+','+origin.lat+';'+dest.lon+','+dest.lat+
-   '?overview=full&geometries=geojson&steps=false';
+  const url=osrmUrl([origin,dest],mode)+'&steps=false';
   const r=await fetch(url,routeAbort?{signal:routeAbort.signal}:{});
   if(!r.ok)throw new Error('osrm '+r.status);
   const data=await r.json();
@@ -1390,7 +1400,7 @@ async function navFetchRoute(){
 }
 function navOpenDirections(lm){
  routeDest=lm;
- document.getElementById('routePanel').style.display='block';
+ panels.open('route');
  navRefreshLang();
  document.getElementById('routeInfo').textContent=navT().loading;
  if(navPos){navFetchRoute();return;}
@@ -1453,12 +1463,12 @@ window.__dh3dNav={ensureLocation:navEnsureLocation,
 // nhớ (khối Định vị/Chỉ đường), không lưu, không gửi đi đâu. Link chia
 // sẻ điểm hẹn chỉ chứa id/tọa độ/tên của địa danh, KHÔNG chứa vị trí
 // người dùng. OSRM vẫn chỉ gọi khi bấm Chỉ đường như v6.
-let tourTab='search'; // 'search' | 'near'
+let tourTab='search'; // 'search' | 'near' | 'svc' (danh sách dịch vụ)
 let tourMarker=null, tourDrawCalls=0; // mốc điểm hẹn: tối đa 1 sprite
 let tourNearTimer=null, tourNearKey='';
 const TOUR_TXT={
  vi:{search:'🔍 Tìm kiếm',near:'📍 Gần tôi',tabSearch:'Tìm kiếm',
-  tabNear:'Gần tôi',titleSearch:'Tìm kiếm',titleNear:'Điểm gần tôi',
+  tabNear:'Gần tôi',tabSvc:'Dịch vụ',titleSearch:'Tìm kiếm',titleNear:'Điểm gần tôi',titleSvc:'Nhà nghỉ, quán ăn, tiện ích',svcHint:'Điểm có tên từ OpenStreetMap. Bật/tắt nhóm để lọc; không cần bật định vị.',svcEmpty:'Chưa có điểm nào thuộc nhóm đang bật. Bật thêm nhóm ở trên nhé.',
   placeholder:'Tìm địa danh, đường, nhà nghỉ, quán ăn… (không dấu cũng được)',
   noResult:'Không thấy địa danh nào khớp. Thử gõ ngắn hơn, ví dụ “me suot”.',
   nearHint:'Bật “Vị trí của tôi” để xem địa danh gần bạn nhất. Vị trí chỉ tính trên máy, không lưu, không gửi đi đâu.',
@@ -1468,7 +1478,7 @@ const TOUR_TXT={
   meetAt:'Điểm hẹn: ',meetBad:'Link điểm hẹn không hợp lệ hoặc ngoài khu vực bản đồ.',
   crow:'chim bay'},
  en:{search:'🔍 Search',near:'📍 Near me',tabSearch:'Search',
-  tabNear:'Near me',titleSearch:'Search',titleNear:'Near me',
+  tabNear:'Near me',tabSvc:'Services',titleSearch:'Search',titleNear:'Near me',titleSvc:'Stay, food & utilities',svcHint:'Named places from OpenStreetMap. Toggle groups to filter; no location needed.',svcEmpty:'No places in the enabled groups yet. Turn on more groups above.',
   placeholder:'Search landmarks, streets, hotels, restaurants… (accents optional)',
   noResult:'No matching landmark. Try a shorter word, e.g. “market”.',
   nearHint:'Turn on “My location” to see the landmarks nearest you. Location is computed on-device only, never stored or sent.',
@@ -1479,10 +1489,7 @@ const TOUR_TXT={
   crow:'straight-line'}};
 const tourT=()=>TOUR_TXT[cardLang==='vi'?'vi':'en'];
 // Bỏ dấu tiếng Việt để tìm không dấu: NFD + xóa dấu tổ hợp, đ/Đ -> d.
-function tourNorm(str){
- return String(str||'').toLowerCase().replace(/đ/g,'d')
-  .normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
-}
+const tourNorm=normText; // js/search-core.mjs
 function tourSearch(query){
  const q=tourNorm(query);
  const items=[...placedLandmarks].sort((a,b)=>a.order-b.order)
@@ -1490,10 +1497,12 @@ function tourSearch(query){
   .concat(typeof svcSearchItems==='function'?svcSearchItems():[])
   // [Nhãn đường/khu vực] tìm cả tên đường/khu vực OSM khi có truy vấn
   .concat(q&&typeof lblSearchItems==='function'?lblSearchItems():[]);
- if(!q)return items.slice(0,60);
- return items.filter(lm=>tourNorm(lm.name_vi).includes(q)||
+ const matched=!q?items:items.filter(lm=>tourNorm(lm.name_vi).includes(q)||
   tourNorm(lm.name_en).includes(q)||
-  (lm.group&&tourNorm(svcGroupLabel(lm.group)).includes(q))).slice(0,60);
+  (lm.group&&tourNorm(svcGroupLabel(lm.group)).includes(q)));
+ // Gộp đoạn đường trùng tên; ưu tiên địa danh > dịch vụ > đường.
+ return dedupeSearchResults(matched,{query:q,
+  center:{x:camera.position.x,z:camera.position.z},limit:60});
 }
 function tourNearby(){
  if(!navPos)return null;
@@ -1514,8 +1523,9 @@ function tourRow(lm,distM){
  nm.textContent=(isSvc||isLbl?'':lm.order+'. ')+(vi?lm.name_vi:(lm.name_en||lm.name_vi));
  const sub=document.createElement('small');
  sub.textContent=isSvc?svcGroupLabel(lm.group)+' · '+svcSubtypeLabel(lm.subtype)
-  :isLbl?(lm.lblKind==='area'?(vi?'Khu vực · OpenStreetMap':'Area · OpenStreetMap')
+  :isLbl?((lm.lblKind==='area'?(vi?'Khu vực · OpenStreetMap':'Area · OpenStreetMap')
         :(vi?'Đường · OpenStreetMap':'Street · OpenStreetMap'))
+        +(lm.mergedSegments>1?(vi?' · gộp '+lm.mergedSegments+' đoạn':' · '+lm.mergedSegments+' segments merged'):''))
   :(vi?(lm.name_en||''):(lm.name_vi||''));
  nm.appendChild(sub); main.appendChild(nm);
  main.onclick=()=>{if(isSvc){svcOpenCard(lm);svcFlyTo(lm);}
@@ -1537,11 +1547,14 @@ function tourRow(lm,distM){
 function tourRender(){
  const t=tourT(), list=document.getElementById('tourList');
  document.getElementById('tourTitle').textContent=
-  tourTab==='search'?t.titleSearch:t.titleNear;
+  tourTab==='search'?t.titleSearch:tourTab==='svc'?t.titleSvc:t.titleNear;
  document.getElementById('tourTabSearch').classList.toggle('on',tourTab==='search');
  document.getElementById('tourTabNear').classList.toggle('on',tourTab==='near');
+ document.getElementById('tourTabSvc').classList.toggle('on',tourTab==='svc');
  document.getElementById('tourSearchRow').style.display=
-  tourTab==='search'?'flex':'none'; // [Du lịch v10] kèm nút giọng nói
+  tourTab==='near'?'none':'flex'; // tìm kiếm + giọng nói ở Tìm/Dịch vụ
+ document.getElementById('svcFilters').style.display=
+  tourTab==='near'?'none':'flex';
  list.textContent='';
  if(tourTab==='search'){
   const found=tourSearch(document.getElementById('tourSearch').value);
@@ -1550,6 +1563,23 @@ function tourRender(){
    hint.textContent=t.noResult; list.appendChild(hint); return;
   }
   found.forEach(lm=>list.appendChild(tourRow(lm,
+   navPos?navHaversineM(navPos,lm):null)));
+  return;
+ }
+ if(tourTab==='svc'){
+  // Nút Dịch vụ mở danh sách ngay, không ép bật GPS; có GPS thì kèm
+  // khoảng cách và sắp gần trước, chưa có thì theo nhóm/tên.
+  const hint=document.createElement('div'); hint.className='tourHint';
+  hint.textContent=t.svcHint; list.appendChild(hint);
+  let items=typeof svcListItems==='function'?svcListItems(
+   document.getElementById('tourSearch').value):[];
+  if(navPos)items=[...items].sort((a,b)=>
+   navHaversineM(navPos,a)-navHaversineM(navPos,b));
+  if(!items.length){
+   const empty=document.createElement('div'); empty.className='tourHint';
+   empty.textContent=t.svcEmpty; list.appendChild(empty); return;
+  }
+  items.forEach(lm=>list.appendChild(tourRow(lm,
    navPos?navHaversineM(navPos,lm):null)));
   return;
  }
@@ -1565,9 +1595,16 @@ function tourRender(){
  }
  near.forEach(({lm,distM})=>list.appendChild(tourRow(lm,distM)));
 }
+panels.register('tour',document.getElementById('tourPanel'));
+panels.register('plan',document.getElementById('planPanel'));
+panels.register('route',document.getElementById('routePanel'));
+panels.register('light',document.getElementById('lightPanel'));
+panels.register('card',document.getElementById('card'),{main:false});
+panels.register('svcCard',document.getElementById('svcCard'),{main:false});
+window.__dh3dPanels=panels;
 function tourOpen(tab,keepFocus){
  tourTab=tab;
- document.getElementById('tourPanel').style.display='block';
+ panels.open('tour');
  tourRender();
  if(tab==='search'&&!keepFocus)document.getElementById('tourSearch').focus();
  // Cập nhật khoảng cách khi vị trí đổi (chỉ khi bảng đang mở, 3 giây/lần).
@@ -1587,6 +1624,7 @@ function tourRefreshLang(){
  document.getElementById('nearBtn').title=t.near;
  document.getElementById('tourTabSearch').textContent=t.tabSearch;
  document.getElementById('tourTabNear').textContent=t.tabNear;
+ document.getElementById('tourTabSvc').textContent=t.tabSvc;
  document.getElementById('tourSearch').placeholder=t.placeholder;
  document.getElementById('cardShare').textContent=t.share;
  if(document.getElementById('tourPanel').style.display==='block')tourRender();
@@ -1686,6 +1724,7 @@ document.getElementById('searchBtn').onclick=()=>{
 document.getElementById('nearBtn').onclick=()=>tourOpen('near');
 document.getElementById('tourTabSearch').onclick=()=>{tourTab='search';tourRender();};
 document.getElementById('tourTabNear').onclick=()=>{tourTab='near';tourRender();};
+document.getElementById('tourTabSvc').onclick=()=>{tourTab='svc';tourRender();};
 document.getElementById('tourClose').onclick=()=>
  document.getElementById('tourPanel').style.display='none';
 document.getElementById('tourSearch').addEventListener('input',e=>{
@@ -1836,7 +1875,8 @@ document.getElementById('svcRoute').onclick=()=>{
  if(svcCurrent)navOpenDirections(svcCurrent);};
 document.getElementById('svcFly').onclick=()=>{
  if(svcCurrent)svcFlyTo(svcCurrent);};
-document.getElementById('svcBtn').onclick=()=>tourOpen('near');
+document.getElementById('svcBtn').onclick=()=>tourOpen('svc');
+function svcListItems(query){return serviceListItems(services,svcOn,query);}
 const servicesPromise=fetch('data/services.json')
  .then(r=>{if(!r.ok)throw new Error('services '+r.status);return r.json();})
  .then(data=>{
@@ -1879,7 +1919,7 @@ function lblTierVisible(tier,d){
 function lblSearchItems(){
  return mapLabels.map(l=>({id:l.id,name_vi:l.name,
   name_en:l.name_en||l.name,lat:l.lat,lon:l.lon,x:l.x,z:l.z,
-  lblKind:l.kind}));
+  length_m:l.length_m||0,lblKind:l.kind}));
 }
 // Chọn tối đa LBL_MAX nhãn: đúng tầng theo khoảng cách máy quay, trong
 // khung hình, ưu tiên tầng thấp + đường dài, không chồng chữ với nhãn
@@ -1921,7 +1961,7 @@ function lblSelect(camDist){
  cands.sort((a,b)=>a.prio-b.prio);
  const accepted=[];
  for(const c of cands){
-  if(accepted.length>=(innerWidth<=560?6:LBL_MAX))break; // [UI gọn] màn hẹp ít nhãn đường hơn
+  if(accepted.length>=Math.min(innerWidth<=560?6:LBL_MAX,effQ().labels))break; // màn hẹp/auto-quality ít nhãn hơn
   const hit=r=>Math.abs(r.sx-c.sx)<(r.wPx+c.wPx)/2*0.92&&
    Math.abs(r.sy-c.sy)<(r.hPx+c.hPx)/2+4;
   if(blocked.some(hit)||accepted.some(hit))continue;
@@ -1984,7 +2024,7 @@ window.__dh3dLbl={list:()=>mapLabels.map(l=>({id:l.id,name:l.name,
 // Maps vẫn cần mạng, đã có tuyến thẳng ước tính dự phòng. Khi đang
 // dùng bản đệm/mất mạng, thanh báo hiện rõ. Đăng ký chỉ trên HTTPS
 // hoặc localhost; lỗi đăng ký không ảnh hưởng bản đồ.
-const DH3D_CACHE_VERSION='v10-3'; // giữ khớp CACHE_VERSION trong sw.js
+// DH3D_CACHE_VERSION từ js/config.mjs, giữ khớp CACHE_VERSION trong sw.js
 function dh3dShouldRegisterSW(loc){
  if(!loc)return false;
  return loc.protocol==='https:'||loc.hostname==='localhost'||
@@ -2043,8 +2083,8 @@ window.__dh3dOffline={shouldRegister:dh3dShouldRegisterSW,
 // khi bấm "Chỉ đường qua các điểm" (ghi rõ tại bảng). Giọng nói dùng
 // SpeechRecognition của trình duyệt nếu có: trang không lưu/gửi bản ghi,
 // nhưng trình duyệt/nhà cung cấp của nó có thể xử lý âm thanh.
-const PLAN_SAVED_KEY='dong-hoi-3d:saved:v1';
-const PLAN_PARK_KEY='dong-hoi-3d:parking:v1';
+const PLAN_SAVED_KEY=STORAGE_KEYS.saved;
+const PLAN_PARK_KEY=STORAGE_KEYS.parking;
 const PLAN_MAX_SAVED=50, PLAN_MAX_STOPS=5;
 let planSaved=[], planShared=null, planParking=null, planStops=[];
 let planMode=routeMode, planRouteAbort=null, planDrawCalls=0, planPins=null;
@@ -2360,22 +2400,8 @@ function planRoutePoints(){
  const stops=planStops.map(it=>({lat:it.lat,lon:it.lon,name:it.name}));
  return navPos?[{lat:navPos.lat,lon:navPos.lon,name:'◎'},...stops]:stops;
 }
-function planOsrmUrl(points,mode){
- const profile=navOsrmProfile(mode);
- return 'https://router.project-osrm.org/route/v1/'+profile+'/'+
-  points.map(p=>p.lon+','+p.lat).join(';')+
-  '?overview=full&geometries=geojson&steps=false';
-}
-function planGmapsUrl(points,mode){
- if(points.length<2)return 'https://www.google.com/maps';
- const q=new URLSearchParams({api:'1',
-  origin:points[0].lat+','+points[0].lon,
-  destination:points[points.length-1].lat+','+points[points.length-1].lon,
-  travelmode:mode==='walk'?'walking':'driving'});
- const mid=points.slice(1,-1);
- if(mid.length)q.set('waypoints',mid.map(p=>p.lat+','+p.lon).join('|'));
- return 'https://www.google.com/maps/dir/?'+q.toString();
-}
+const planOsrmUrl=(points,mode)=>osrmUrl(points,mode)+'&steps=false';
+const planGmapsUrl=gmapsUrl;
 function planUpdateGmaps(){
  const a=document.getElementById('planGmaps'), pts=planRoutePoints();
  if(pts.length>=2){a.href=planGmapsUrl(pts,planMode);
@@ -2444,8 +2470,7 @@ function planVoiceStart(CtorOverride){
  return rec;
 }
 document.getElementById('planBtn').onclick=()=>{
- const panel=document.getElementById('planPanel');
- panel.style.display=panel.style.display==='block'?'none':'block';
+ if(panels.isOpen('plan'))panels.close('plan'); else panels.open('plan');
  planRender();};
 document.getElementById('planClose').onclick=()=>
  document.getElementById('planPanel').style.display='none';
@@ -2531,7 +2556,7 @@ async function loadGeo(){
  // bờ biển: dải cát theo đường bờ OSM
  geo.coastlines_m.forEach(p=>ribbon(p,90,0xf0dfae,1.0));
  await loadBatch2();
- makeTrees(QUALITY[qi].trees);
+ makeTrees(effQ().trees);
  window.__dh3dReady=true; document.getElementById('msg').remove();
 }
 // Đợt 2: đường OSM gộp một mesh + nhà mẫu InstancedMesh (vị trí footprint thật
@@ -2606,7 +2631,7 @@ async function loadBatch2(){
 }
 function applyHouseCount(){
  if(!houseMeshes)return;
- const n=Math.min(QUALITY[qi].houses,houseTotal);
+ const n=Math.min(effQ().houses,houseTotal);
  houseMeshes.forEach(m=>m.count=n);
 }
 loadGeo().catch(()=>{window.__dh3dReady=true;document.getElementById('msg').textContent='Không tải được dữ liệu bản đồ (geo). Kiểm tra mạng rồi tải lại trang.';});
@@ -2621,8 +2646,14 @@ let mode='fly', yaw=2.85, pitch=0.46, dist=1250;
 const target=new THREE.Vector3(80,0,1150);
 const walkPos=new THREE.Vector3(80,0,650);
 const keys={}; let joyVec={x:0,y:0};
-addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);
+// Đang gõ tìm kiếm/chọn phương tiện: WASD/mũi tên không lái bản đồ.
+addEventListener('keydown',e=>{
+ if(isTypingTarget(e.target))return;
+ keys[e.key.toLowerCase()]=true;});
 addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+addEventListener('blur',()=>resetKeys(keys));
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden)resetKeys(keys);});
 const pointers=new Map();
 let pinchD=0, pinchAng=0, pinchMid=null;
 function panBy(dx,dy){
@@ -2730,21 +2761,7 @@ flyBtn.onclick=()=>setMode('fly'); walkBtn.onclick=()=>setMode('walk');
 setMode('fly');
 // Về góc nhìn đầu: đúng khung mở đầu (target/yaw/pitch/dist ban đầu).
 const HOME_VIEW={x:80,z:1150,yaw:2.85,pitch:0.46,dist:1250};
-document.getElementById('photoBtn').onclick=()=>{
- updateLabels(); renderer.render(scene,camera);
- const out=document.createElement('canvas'); out.width=canvas.width; out.height=canvas.height;
- const ctx=out.getContext('2d'); ctx.drawImage(canvas,0,0);
- const label='Đồng Hới 3D · Thắp sáng di sản · '+litCount()+'/'+collectibleTotal();
- const fs=Math.max(18,Math.round(out.width*0.022)); ctx.font='700 '+fs+'px system-ui,sans-serif';
- const w=ctx.measureText(label).width+fs*1.4,h=fs*1.9; ctx.fillStyle='rgba(7,59,76,.78)'; ctx.beginPath();
- if(ctx.roundRect)ctx.roundRect(fs*0.7,out.height-h-fs*0.7,w,h,fs*0.55); else ctx.rect(fs*0.7,out.height-h-fs*0.7,w,h);
- ctx.fill(); ctx.fillStyle='#fff'; ctx.textBaseline='middle'; ctx.fillText(label,fs*1.4,out.height-h/2-fs*0.7);
- out.toBlob(blob=>{ if(!blob){toast(cardLang==='vi'?'Chưa chụp được ảnh.':'Photo failed.');return;}
-  const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
-  const hr=new Date().getHours(); a.download='dong-hoi-3d-'+(hr>=19||hr<5?'night':hr>=17?'dusk':'day')+'.png';
-  document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),4000);
-  toast(cardLang==='vi'?'Đã chụp ảnh Đồng Hới 3D.':'Dong Hoi 3D photo saved.'); },'image/png');
-};
+document.getElementById('photoBtn').onclick=()=>{ updateLabels(); renderer.render(scene,camera); const out=document.createElement('canvas'); out.width=canvas.width; out.height=canvas.height; const ctx=out.getContext('2d'); ctx.drawImage(canvas,0,0); const label='Đồng Hới 3D · Thắp sáng di sản · '+litCount()+'/'+collectibleTotal(); const fs=Math.max(18,Math.round(out.width*0.022)); ctx.font='700 '+fs+'px system-ui,sans-serif'; const w=ctx.measureText(label).width+fs*1.4,h=fs*1.9; ctx.fillStyle='rgba(7,59,76,.78)'; ctx.beginPath(); if(ctx.roundRect)ctx.roundRect(fs*0.7,out.height-h-fs*0.7,w,h,fs*0.55); else ctx.rect(fs*0.7,out.height-h-fs*0.7,w,h); ctx.fill(); ctx.fillStyle='#fff'; ctx.textBaseline='middle'; ctx.fillText(label,fs*1.4,out.height-h/2-fs*0.7); out.toBlob(blob=>{ if(!blob){toast(cardLang==='vi'?'Chưa chụp được ảnh.':'Photo failed.');return;} const a=document.createElement('a'); a.href=URL.createObjectURL(blob); const hr=new Date().getHours(); a.download='dong-hoi-3d-'+(hr>=19||hr<5?'night':hr>=17?'dusk':'day')+'.png'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),4000); toast(cardLang==='vi'?'Đã chụp ảnh Đồng Hới 3D.':'Dong Hoi 3D photo saved.'); },'image/png'); };
 document.getElementById('resetBtn').onclick=()=>{
  setMode('fly'); flyAnim=null;
  target.set(HOME_VIEW.x,0,HOME_VIEW.z);
@@ -2752,21 +2769,33 @@ document.getElementById('resetBtn').onclick=()=>{
  toast(cardLang==='vi'?'Đã về góc nhìn đầu.':'Back to the opening view.');};
 // Hướng dẫn lần đầu, mở lại được bằng nút ?. Chỉ lưu cờ đã xem trên máy.
 const helpEl=document.getElementById('help');
-const HELP_KEY='dong-hoi-3d:help:v1';
+const HELP_KEY=STORAGE_KEYS.help;
 function showHelp(){helpEl.style.display='block';}
 function hideHelp(){helpEl.style.display='none';
- try{localStorage.setItem(HELP_KEY,'1');}catch(e){}}
+ storageSet(HELP_KEY,'1');}
 document.getElementById('helpBtn').onclick=showHelp;
 document.getElementById('helpClose').onclick=hideHelp;
-try{if(!localStorage.getItem(HELP_KEY))showHelp();}catch(e){showHelp();}
+if(!storageGet(HELP_KEY))showHelp();
 function applyQuality(){
- const q=QUALITY[qi];
+ const q=effQ();
  renderer.setPixelRatio(Math.min(devicePixelRatio||1,q.dpr));
- document.getElementById('qualityName').textContent=q.name;
- qBtn.title='Chất lượng: '+q.name;
+ document.getElementById('qualityName').textContent=
+  q.name+(autoQ.autoReduced?' ↓':'');
+ qBtn.title='Chất lượng: '+q.name+(autoQ.autoReduced
+  ?' (tự giảm do FPS thấp; bấm để chọn tay)':' (bấm để đổi; tự giảm khi FPS thấp)');
+ qBtn.setAttribute('aria-label',qBtn.title);
  makeTrees(q.trees); applyHouseCount(); resize();
+ if(typeof lblUpdate==='function')lblUpdate(true);
 }
-qBtn.onclick=()=>{qi=(qi+1)%3;applyQuality();};
+// Chọn tay đặt trần mới; auto-quality không vượt trần người dùng chọn.
+qBtn.onclick=()=>{
+ const next=(autoQ.manualCap+1)%QUALITY.length;
+ autoQ=setManualQuality(autoQ,next); qi=autoQ.qi; applyQuality();
+ toast('Chất lượng: '+effQ().name);};
+window.__dh3dQuality={state:()=>({...autoQ,name:effQ().name,
+ houses:effQ().houses,dpr:effQ().dpr,labels:effQ().labels}),
+ evaluate:fps=>{const r=evaluateAutoQuality(autoQ,fps);
+  autoQ=r.state;qi=autoQ.qi;if(r.changed)applyQuality();return r.changed;}};
 function resize(){
  renderer.setSize(innerWidth,innerHeight,false);
  camera.aspect=innerWidth/innerHeight; camera.updateProjectionMatrix();
@@ -2778,6 +2807,7 @@ const debugOn=new URLSearchParams(location.search).has('debug');
 const debugEl=document.getElementById('debug');
 if(debugOn)debugEl.style.display='block';
 let fpsEma=0,lastDebug=0;
+let fpsFrames=0,fpsWindowStart=performance.now(),fpsWarmupUntil=fpsWindowStart+3000;
 let last=performance.now();
 function tick(now){
  requestAnimationFrame(tick);
@@ -2817,8 +2847,23 @@ function tick(now){
  updateLabels();
  if(typeof lblUpdate==='function')lblUpdate(false); // [Nhãn đường/khu vực]
  renderer.render(scene,camera);
+ // Auto-quality: đo FPS thật theo cửa sổ 2 giây (bỏ 3 giây đầu tải),
+ // giảm dần khi thấp kéo dài, tăng lại tới trần chọn tay khi cao bền.
+ fpsEma=fpsEma?fpsEma*0.92+(1/Math.max(dt,0.001))*0.08:1/Math.max(dt,0.001);
+ fpsFrames++;
+ if(now-fpsWindowStart>=2000){
+  const fps=fpsFrames*1000/(now-fpsWindowStart);
+  fpsFrames=0; fpsWindowStart=now;
+  if(now>fpsWarmupUntil&&!document.hidden){
+   const r=evaluateAutoQuality(autoQ,fps);
+   if(r.changed){autoQ=r.state;qi=autoQ.qi;applyQuality();
+    toast(cardLang==='vi'
+     ?'Chất lượng tự điều chỉnh: '+effQ().name+(autoQ.autoReduced?' (giảm do máy chậm)':'')
+     :'Quality auto-adjusted: '+effQ().name);}
+   else autoQ=r.state;
+  }
+ }
  if(debugOn){
-  fpsEma=fpsEma?fpsEma*0.92+(1/Math.max(dt,0.001))*0.08:1/Math.max(dt,0.001);
   if(now-lastDebug>500){lastDebug=now;
    debugEl.textContent='FPS '+fpsEma.toFixed(0)+
     '\ndraw calls '+renderer.info.render.calls+
@@ -2831,8 +2876,8 @@ function tick(now){
     '\nlbl draws '+lblDrawCalls+' shown '+lblShown.length+
     // [Du lịch v10] pin đã lưu/đỗ xe/điểm dừng gộp 1 draw call
     '\nplan draws '+(typeof planDrawCalls==='number'?planDrawCalls:0)+
-    '\nquality '+QUALITY[qi].name+' houses '+
-    Math.min(QUALITY[qi].houses,houseTotal||0);}
+    '\nquality '+effQ().name+(autoQ.autoReduced?' (auto↓)':'')+' houses '+
+    Math.min(effQ().houses,houseTotal||0)+' fps '+fpsEma.toFixed(0);}
  }
 }
 requestAnimationFrame(tick);

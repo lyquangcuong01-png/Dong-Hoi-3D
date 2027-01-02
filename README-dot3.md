@@ -679,3 +679,53 @@ sửa trực tiếp trong bản ghép đang chờ đẩy live; bản làm việc
   điện thoại thật trong môi trường này — cần nghiệm thu trên live
   sau khi Lotus ghép/đẩy, nhất là bề ngang ô nhập + ô chọn phương
   tiện trên màn hẹp.
+
+## Cập nhật v10-4 (01/01/2027): sửa P1 audit + tách module mở rộng
+
+Theo audit 01/01/2027 (đóng băng tính năng mới, sửa lõi trước) và yêu
+cầu code dễ mở rộng, không vá tính năng vào `index.html` nguyên khối.
+Không sửa dữ liệu địa danh/dịch vụ/nhãn, không đụng đồ họa/panel
+redesign của Phong, giữ khối tiêu đề tìm kiếm + phương tiện, menu gọn,
+kéo một ngón, riêng tư vị trí.
+
+- **Tìm đường gộp trùng**: kết quả đường/khu vực trùng tên gộp thành
+  một dòng đại diện (khớp đúng tên > gần tâm nhìn > đoạn dài), ghi
+  "gộp N đoạn"; "Đường Trần Hưng Đạo"/"Trần Hưng Đạo" là một, ngõ giữ
+  riêng. Ưu tiên rõ: địa danh > dịch vụ > đường/khu vực.
+- **Nút Dịch vụ mở danh sách dịch vụ**: tab Dịch vụ riêng trong bảng
+  (Tìm kiếm / Gần tôi / Dịch vụ), hiện ngay điểm có tên theo nhóm đang
+  bật + chip lọc, không ép bật GPS; có GPS thì kèm khoảng cách và sắp
+  gần trước. Gần tôi vẫn là tab riêng.
+- **Bàn phím**: đang gõ trong input/select/textarea/contentEditable
+  thì WASD/mũi tên không lái bản đồ; mất focus/ẩn tab xóa phím kẹt.
+- **Auto-quality theo FPS**: đo FPS thật cửa sổ 2 giây (bỏ 3 giây đầu
+  tải); FPS <24 bền 3 cửa sổ thì giảm dần mức (DPR/nhà/cây/nhãn),
+  dưới Nhẹ có mức tự giảm 240 nhà/DPR 0,75/4 nhãn; FPS >50 bền 5 cửa
+  sổ tăng lại tối đa tới mức người dùng chọn tay, không vượt trần.
+  Nút chất lượng hiện mức hiện tại, dấu ↓ khi đang tự giảm.
+- **Tách module từng bước** (`js/`, xem `docs/ARCHITECTURE.md`):
+  `config` (cấu hình trung tâm), `search-core`, `routing-core` (tuyến
+  đơn + nhiều điểm dùng chung), `quality`, `controls-core`,
+  `panel-manager` (panel chính loại trừ nhau; thẻ chi tiết mở kèm),
+  `model-registry` (validator + cảnh cùng dùng, type lạ về generic),
+  `storage`. Thêm địa danh/vùng/dịch vụ chủ yếu bằng dữ liệu; thêm
+  panel = đăng ký với panel manager; thêm model = một dòng registry +
+  một nhánh dựng hình. Phần còn trong `index.html` và thứ tự tách
+  tiếp ghi trong `docs/ARCHITECTURE.md`.
+- **Test/CI trong gói**: `tests/p1.test.mjs` (logic thuần + dữ liệu
+  thật), `package.json`, `.github/workflows/ci.yml` chạy validator +
+  test. Chạy tay: `node tools/validate-landmarks.mjs` và
+  `node --test "tests/*.test.mjs"` (hoặc `npm test`).
+- Tăng phiên bản đệm lên `v10-4` (`js/config.mjs` + `sw.js` khớp
+  nhau, test kiểm tra); `sw.js` precache thêm `js/*.mjs` để mạng yếu
+  vẫn mở được.
+- Test v10-4: validator đạt schema v2 (đúng 10 cảnh báo nguồn trống);
+  `node --check` module script trích từ index.html, `sw.js`, `js/*.mjs`
+  đạt; test gói **10/10 PASS** (gộp Trần Hưng Đạo 3→2 dòng trên dữ
+  liệu thật, ưu tiên địa danh>dịch vụ>đường, danh sách dịch vụ theo
+  nhóm không GPS, chặn WASD khi gõ, auto-quality giảm/tăng không vượt
+  trần chọn tay, panel manager, model registry khớp dữ liệu, routing
+  core, phiên bản đệm/precache khớp). SHA-256 `data/*.json` không đổi
+  so với v12. Chưa đo FPS/cảm ứng điện thoại thật trong môi trường
+  này — auto-quality và tab Dịch vụ cần nghiệm thu trên live sau khi
+  Lotus ghép/đẩy.

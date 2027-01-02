@@ -24,7 +24,6 @@
       "summary_vi": "",
       "summary_en": "",
       "sources": [],
-      "passport_stamp": true,
       "collectible": true,
       "model": {
         "type": "gate",
@@ -50,7 +49,6 @@
       "summary_vi": "",
       "summary_en": "",
       "sources": [],
-      "passport_stamp": true,
       "collectible": true,
       "model": {
         "type": "citadel",
@@ -75,7 +73,6 @@
       "summary_vi": "",
       "summary_en": "",
       "sources": [],
-      "passport_stamp": true,
       "collectible": true,
       "model": {
         "type": "bell_tower",
@@ -100,7 +97,6 @@
       "summary_vi": "",
       "summary_en": "",
       "sources": [],
-      "passport_stamp": true,
       "collectible": true,
       "model": {
         "type": "statue",
@@ -126,7 +122,6 @@
       "summary_vi": "",
       "summary_en": "",
       "sources": [],
-      "passport_stamp": true,
       "collectible": true,
       "model": {
         "type": "embankment",
@@ -151,7 +146,6 @@
       "summary_vi": "",
       "summary_en": "",
       "sources": [],
-      "passport_stamp": true,
       "collectible": true,
       "model": {
         "type": "bridge",
@@ -177,7 +171,6 @@
       "summary_vi": "",
       "summary_en": "",
       "sources": [],
-      "passport_stamp": true,
       "collectible": true,
       "model": {
         "type": "beach",
@@ -202,7 +195,6 @@
       "summary_vi": "",
       "summary_en": "",
       "sources": [],
-      "passport_stamp": true,
       "collectible": true,
       "model": {
         "type": "market",
@@ -228,7 +220,6 @@
       "summary_vi": "",
       "summary_en": "",
       "sources": [],
-      "passport_stamp": true,
       "collectible": true,
       "model": {
         "type": "dune",
@@ -254,7 +245,6 @@
       "summary_vi": "",
       "summary_en": "",
       "sources": [],
-      "passport_stamp": true,
       "collectible": true,
       "model": {
         "type": "fishing_village",
